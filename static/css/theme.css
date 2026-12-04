@@ -1,0 +1,212 @@
+/* NEXORA Clean Color Palette (Light + Dark) */
+:root {
+  --nx-canvas: #f4f6fb;
+  --nx-border: #e2e8f0;
+  --nx-indigo: #4f46e5;
+  --nx-blue: #2563eb;
+  --nx-teal: #0d9488;
+}
+
+body {
+  background-color: var(--nx-canvas);
+  background-image:
+    radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.08), transparent 36%),
+    radial-gradient(circle at 100% 0%, rgba(14, 165, 233, 0.08), transparent 34%);
+  -webkit-tap-highlight-color: rgba(13, 148, 136, 0.22);
+}
+
+::selection {
+  background: #4f46e5;
+  color: #ffffff;
+}
+
+/* Soft pastel backdrop on login/signup */
+body.nx-public {
+  background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 52%, #ecfdf5 100%);
+}
+
+/* Sidebar */
+aside {
+  background: linear-gradient(180deg, #ffffff 0%, #f5f7ff 100%) !important;
+  border-right: 1px solid #e0e7ff !important;
+}
+
+aside nav a {
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+aside nav a:hover {
+  background: #e0e7ff !important;
+  color: #312e81 !important;
+}
+
+aside nav a[aria-current="page"] {
+  background: linear-gradient(90deg, #ccfbf1 0%, #dbeafe 100%) !important;
+  color: #0f172a !important;
+  box-shadow: inset 3px 0 0 #0d9488;
+}
+
+/* Top header & Theme Toggle */
+header {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-bottom: 1px solid #e0e7ff !important;
+}
+
+#theme-toggle {
+  background: linear-gradient(135deg, #ccfbf1 0%, #e0f2fe 100%) !important;
+  border-color: #5eead4 !important;
+  color: #0f766e !important;
+  font-weight: 700;
+  transition: filter 0.15s ease, transform 0.12s ease;
+}
+
+#theme-toggle:hover {
+  filter: brightness(0.96);
+  transform: translateY(-0.5px);
+}
+
+/* Cards, Tables & Invoice Tap/Hover Selection */
+main .rounded-lg.bg-white.shadow {
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 10px -3px rgba(79, 70, 229, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+main table thead {
+  background: linear-gradient(90deg, #eef2ff 0%, #f0f9ff 100%) !important;
+}
+
+main table thead th {
+  color: #3730a3 !important;
+}
+
+main table tbody tr {
+  transition: background-color 0.12s ease;
+}
+
+main table tbody tr:hover,
+main table tbody tr.hover\:bg-slate-50:hover {
+  background-color: #e0e7ff !important;
+}
+
+main table tbody tr:active,
+main table tbody tr:focus-within,
+main table tbody tr.hover\:bg-slate-50:active {
+  background-color: #c7d2fe !important;
+}
+
+.item-results button:hover,
+.item-results button:active,
+.item-results button:focus {
+  background-color: #dbeafe !important;
+  color: #1e3a8a !important;
+}
+
+.invoice-list-action:hover,
+.invoice-list-action:active {
+  background-color: #4f46e5 !important;
+  border-color: #4f46e5 !important;
+  color: #ffffff !important;
+}
+
+/* Buttons & Focus */
+.bg-indigo-600 {
+  background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%) !important;
+}
+
+.bg-indigo-600:hover {
+  filter: brightness(1.07);
+}
+
+.bg-emerald-600 {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+}
+
+.bg-emerald-600:hover {
+  filter: brightness(1.06);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #6366f1 !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+}
+
+/* Dashboard KPI color accents (keeps exact simple card layout) */
+.nx-kpi-grid > div {
+  border-top-width: 3px !important;
+}
+.nx-kpi-grid > div:nth-child(1) { border-top-color: #4f46e5 !important; }
+.nx-kpi-grid > div:nth-child(2) { border-top-color: #7c3aed !important; }
+.nx-kpi-grid > div:nth-child(3) { border-top-color: #059669 !important; }
+.nx-kpi-grid > div:nth-child(4) { border-top-color: #e11d48 !important; }
+.nx-kpi-grid > div:nth-child(5) { border-top-color: #0891b2 !important; }
+.nx-kpi-grid > div:nth-child(6) { border-top-color: #d97706 !important; }
+
+/* Color tokens for heading icons */
+.text-teal-600 { color: #0d9488; }
+.text-teal-700 { color: #0f766e; }
+.text-blue-600 { color: #2563eb; }
+.text-blue-700 { color: #1d4ed8; }
+.text-emerald-600 { color: #059669; }
+.text-emerald-700 { color: #047857; }
+.text-violet-600 { color: #7c3aed; }
+.text-rose-600 { color: #e11d48; }
+.text-cyan-600 { color: #0891b2; }
+.text-cyan-700 { color: #0e7490; }
+
+/* Dark Theme */
+html[data-theme=dark] { color-scheme: dark; }
+:root[data-theme=dark], [data-theme=dark] body {
+  background: #0f172a;
+  background-image: radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.14), transparent 36%);
+  color: #e2e8f0;
+}
+[data-theme=dark] body.nx-public {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #064e3b 100%);
+}
+[data-theme=dark] aside {
+  background: linear-gradient(180deg, #111827 0%, #172033 100%) !important;
+  border-right-color: #334155 !important;
+}
+[data-theme=dark] header {
+  background: rgba(17, 24, 39, 0.94) !important;
+  border-bottom-color: #334155 !important;
+}
+[data-theme=dark] #theme-toggle {
+  background: linear-gradient(135deg, #134e4a 0%, #312e81 100%) !important;
+  border-color: #2dd4bf !important;
+  color: #fde68a !important;
+}
+[data-theme=dark] :is(.bg-white, .bg-slate-50, .bg-gray-50) { background-color: #1e293b; }
+[data-theme=dark] :is(.bg-slate-100, .bg-gray-100) { background-color: #334155; }
+[data-theme=dark] :is(.text-slate-800, .text-slate-700, .text-slate-600, .text-gray-900, .text-gray-700) { color: #e2e8f0; }
+[data-theme=dark] :is(.text-slate-500, .text-gray-500, .text-gray-600) { color: #94a3b8; }
+[data-theme=dark] :is(.text-indigo-600, .text-indigo-700) { color: #a5b4fc; }
+[data-theme=dark] main .rounded-lg.bg-white.shadow { border-color: #334155; }
+[data-theme=dark] main table thead { background: #26334a !important; }
+[data-theme=dark] main table thead th { color: #c7d2fe !important; }
+[data-theme=dark] main table tbody tr:hover,
+[data-theme=dark] main table tbody tr.hover\:bg-slate-50:hover {
+  background-color: #26344d !important;
+}
+[data-theme=dark] main table tbody tr:active,
+[data-theme=dark] main table tbody tr:focus-within,
+[data-theme=dark] main table tbody tr.hover\:bg-slate-50:active {
+  background-color: #312e81 !important;
+}
+[data-theme=dark] .item-results button:hover,
+[data-theme=dark] .item-results button:active,
+[data-theme=dark] .item-results button:focus {
+  background-color: #312e81 !important;
+  color: #e0e7ff !important;
+}
+[data-theme=dark] :is(input, select, textarea, table, tr, td, th, .border, .border-b, .border-r) { border-color: #475569; }
+[data-theme=dark] :is(input, select, textarea) { background-color: #172131; color: #f1f5f9; }
+[data-theme=dark] aside nav a:hover,
+[data-theme=dark] aside nav a[aria-current=page] {
+  background: linear-gradient(90deg, rgba(20, 184, 166, 0.25), rgba(99, 102, 241, 0.25)) !important;
+  color: #f8fafc !important;
+  box-shadow: inset 3px 0 0 #2dd4bf;
+}

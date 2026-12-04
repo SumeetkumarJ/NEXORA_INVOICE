@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load nexora_tags %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+  <h1 class="text-2xl font-bold">{{ title }}</h1>
+  <div class="flex gap-2">
+    <a class="rounded px-3 py-2 text-sm ring-1 ring-slate-300 {% if direction == 'in' %}bg-slate-800 text-white{% endif %}" href="?direction=in">Received</a>
+    <a class="rounded px-3 py-2 text-sm ring-1 ring-slate-300 {% if direction == 'out' %}bg-slate-800 text-white{% endif %}" href="?direction=out">Paid</a>
+    {% if 'payments.manage'|can:request %}<a class="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white" href="{% url 'payments:create' %}?direction={{ direction }}">+ {% if direction == 'in' %}Receive payment{% else %}Make payment{% endif %}</a>
+    <a class="rounded px-3 py-2 text-sm ring-1 ring-slate-300" href="{% url 'payments:transfer' %}">Transfer funds</a>{% endif %}
+  </div>
+</div>
+<form class="mb-3 flex flex-wrap gap-2 text-sm" method="get"><input type="hidden" name="direction" value="{{ direction }}">
+  <input name="q" value="{{ q }}" placeholder="Search…" class="rounded border px-3 py-2"><input type="date" name="start" value="{{ start|date:'Y-m-d' }}" class="rounded border px-2 py-2"><input type="date" name="end" value="{{ end|date:'Y-m-d' }}" class="rounded border px-2 py-2"><button class="rounded bg-slate-800 px-3 py-2 text-white">Filter</button></form>
+<div class="overflow-x-auto rounded-lg bg-white shadow"><table class="w-full text-sm">
+  <thead class="bg-slate-50 text-left text-slate-600"><tr><th class="px-4 py-2">Number</th><th>Date</th><th>Party</th><th>Mode</th><th>Account</th><th class="text-right">Amount</th><th class="px-4">Status</th></tr></thead>
+  <tbody>{% for p in page %}<tr class="border-t hover:bg-slate-50"><td class="px-4 py-2"><a class="font-medium text-indigo-600" href="{% url 'payments:detail' p.pk %}">{{ p.number }}</a></td><td>{{ p.date|date:"d M Y" }}</td><td>{{ p.party.name }}</td><td>{{ p.get_mode_display }}</td><td>{{ p.account.name }}</td><td class="text-right">{{ p.amount|inr }}</td><td class="px-4">{% if p.status == 'void' %}<span class="text-red-600">Void</span>{% else %}Posted{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">No payments yet.</td></tr>{% endfor %}</tbody></table></div>
+{% include "partials/_pagination.html" %}
+{% endblock %}

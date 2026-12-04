@@ -1,0 +1,16 @@
+{# Live totals driven by the docForm Alpine component. #}
+<div class="rounded-lg bg-white p-4 shadow">
+  <dl class="space-y-1 text-sm">
+    <div class="flex justify-between"><dt>Taxable value</dt><dd x-text="t.subtotal"></dd></div>
+    <div class="flex justify-between text-slate-500"><dt>Discount given</dt><dd x-text="t.discount"></dd></div>
+    <template x-if="intra"><div>
+      <div class="flex justify-between"><dt>CGST</dt><dd x-text="t.cgst"></dd></div>
+      <div class="flex justify-between"><dt>SGST</dt><dd x-text="t.sgst"></dd></div>
+    </div></template>
+    <template x-if="!intra"><div class="flex justify-between"><dt>IGST</dt><dd x-text="t.igst"></dd></div></template>
+    <div class="flex justify-between" x-show="t.cess !== '0.00'"><dt>Cess</dt><dd x-text="t.cess"></dd></div>
+    <div class="flex justify-between"><dt>Additional charges</dt><dd x-text="charges || '0'"></dd></div>
+    <div class="flex justify-between text-slate-500"><dt>Round off</dt><dd x-text="t.roundOff"></dd></div>
+    <div class="flex justify-between border-t pt-2 text-lg font-bold"><dt>Grand total</dt><dd><span x-text="t.grand"></span></dd></div>
+  </dl>
+</div>

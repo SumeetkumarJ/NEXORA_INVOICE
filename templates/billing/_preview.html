@@ -1,0 +1,11 @@
+<dialog class="invoice-preview" id="invoice-preview" aria-labelledby="preview-heading">
+  <header><h2 id="preview-heading">Invoice preview</h2><button type="button" autofocus class="invoice-list-action" data-close>Close</button></header>
+  <p class="preview-meta" aria-live="polite" data-message></p>
+  <div data-result hidden>
+    <ul aria-label="Invoice items" data-lines></ul>
+    <div class="preview-total"><span>GST and cess</span><strong data-tax></strong></div>
+    <div class="preview-total"><span>Invoice total</span><strong data-total></strong></div>
+    <div class="preview-total" data-balance-row><span>Balance due</span><strong data-balance></strong></div>
+  </div>
+  <footer><a class="invoice-list-action" data-open>Open invoice</a><a class="invoice-list-action" data-edit hidden>Edit invoice</a><a class="invoice-list-action" data-print hidden>Print invoice</a></footer>
+</dialog>

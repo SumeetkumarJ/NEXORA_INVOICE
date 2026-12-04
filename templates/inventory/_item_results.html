@@ -1,0 +1,14 @@
+{% load nexora_tags %}
+{% for it in items %}
+<button type="button" class="block w-full border-b px-3 py-2 text-left text-sm hover:bg-indigo-50"
+        @click="pick($el.dataset)"
+        data-id="{{ it.pk }}" data-name="{{ it.name }}" data-hsn="{{ it.hsn_sac }}" data-unit="{{ it.unit.symbol }}"
+        data-rate="{% if mode == 'purchase' %}{{ it.purchase_price }}{% else %}{{ it.selling_price }}{% endif %}"
+        data-tax="{{ it.gst_rate }}" data-cess="{{ it.cess_rate }}" data-stock="{{ it.current_stock|qty_fmt }}"
+        data-tracked="{% if it.track_inventory %}1{% endif %}" data-inclusive="{% if it.tax_inclusive %}1{% endif %}">
+  <span class="font-medium">{{ it.name }}</span>
+  <span class="ml-2 text-xs text-slate-500">{% if it.sku %}{{ it.sku }} · {% endif %}{% if it.track_inventory %}stock {{ it.current_stock|qty_fmt }} {{ it.unit.symbol }}{% else %}service{% endif %} · {% if mode == 'purchase' %}{{ it.purchase_price|inr }}{% else %}{{ it.selling_price|inr }}{% endif %}</span>
+</button>
+{% empty %}
+<p class="px-3 py-2 text-sm text-slate-500">No matching items. Keep typing to use a free-text line.</p>
+{% endfor %}

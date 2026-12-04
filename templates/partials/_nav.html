@@ -1,0 +1,55 @@
+{% load nexora_tags %}
+{% with r=request %}
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'core:dashboard' %}">Dashboard</a>
+{% if 'sales.view'|can:r %}
+<p class="px-3 pt-4 text-xs font-semibold uppercase tracking-wider text-indigo-600">Sales</p>
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'billing:list' %}">Invoices</a>
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'billing:list' %}?type=quotation">Quotations</a>
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'billing:list' %}?type=credit_note">Credit notes</a>
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'payments:list' %}">Payments in</a>
+{% endif %}
+{% if 'purchases.view'|can:r %}
+<p class="px-3 pt-4 text-xs font-semibold uppercase tracking-wider text-violet-600">Purchases</p>
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'purchases:list' %}">Bills</a>
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'purchases:list' %}?type=order">Purchase orders</a>
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'purchases:list' %}?type=debit_note">Debit notes</a>
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'payments:list' %}?direction=out">Payments out</a>
+{% endif %}
+{% if 'expenses.view'|can:r %}
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'expenses:list' %}">Expenses</a>
+{% endif %}
+{% if 'items.view'|can:r %}
+<p class="px-3 pt-4 text-xs font-semibold uppercase tracking-wider text-amber-600">Inventory</p>
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'inventory:items:list' %}">Items</a>
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'workspace:movements' %}">Stock movements</a>
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'inventory:low_stock' %}">Low stock</a>
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'inventory:adjustments' %}">Adjust / transfer</a>
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'inventory:categories:list' %}">Categories</a>
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'inventory:units:list' %}">Units</a>
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'inventory:warehouses:list' %}">Warehouses</a>
+{% endif %}
+{% if 'parties.view'|can:r %}
+<p class="px-3 pt-4 text-xs font-semibold uppercase tracking-wider text-teal-600">Contacts</p>
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'parties:list' %}">Parties</a>
+{% endif %}
+{% if 'ledger.view'|can:r %}
+<p class="px-3 pt-4 text-xs font-semibold uppercase tracking-wider text-blue-600">Accounting</p>
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'ledger:accounts' %}">Chart of accounts</a>
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'ledger:journal_list' %}">Journal</a>
+{% endif %}
+{% if 'reports.view'|can:r %}
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'reports:index' %}">Reports</a>
+{% endif %}
+{% if 'business.manage'|can:r %}
+<p class="px-3 pt-4 text-xs font-semibold uppercase tracking-wider text-slate-600">Settings</p>
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'tenants:settings' %}">Business</a>
+<a class="block rounded px-3 py-2 hover:bg-indigo-50" href="{% url 'tenants:team' %}">Team</a>
+{% endif %}
+<p class="px-3 pt-4 text-xs font-semibold uppercase tracking-wider text-cyan-700">Workspace</p>
+{% if 'business.manage'|can:r %}
+<a href="{% url 'workspace:branches:list' %}">Branches</a>
+<a href="{% url 'workspace:documents' %}">Documents</a>
+<a href="{% url 'workspace:activity' %}">Invoice activity</a>
+{% endif %}
+<a href="{% url 'workspace:profile' %}">My profile</a>
+{% endwith %}

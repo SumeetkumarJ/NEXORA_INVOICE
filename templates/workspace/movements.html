@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load nexora_tags %}
+{% block title %}Stock movements{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-bold">Stock movements</h1>
+<div class="bg-white dark:bg-secondary-800 rounded-xl border border-gray-200/80 shadow-sm overflow-hidden">
+    <table class="min-w-full divide-y divide-gray-200 text-sm">
+        <thead class="bg-gray-50 text-left text-xs font-bold text-gray-500 uppercase">
+            <tr>
+                <th class="px-6 py-3">Date</th>
+                <th class="px-6 py-3">Product</th>
+                <th class="px-6 py-3">Warehouse</th>
+                <th class="px-6 py-3">Movement Type</th>
+                <th class="px-6 py-3 text-right">Quantity</th>
+                <th class="px-6 py-3 text-right">Total Cost</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            {% for mv in page %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-3.5 text-xs text-gray-500">{{ mv.date|date:"d M Y" }}</td>
+                    <td class="px-6 py-3.5 font-bold text-gray-900">{{ mv.item.name }}</td>
+                    <td class="px-6 py-3.5 text-xs text-gray-600">{{ mv.warehouse.name }}</td>
+                    <td class="px-6 py-3.5"><span class="px-2 py-0.5 text-xs font-bold rounded-full bg-indigo-50 text-indigo-700">{{ mv.get_movement_type_display }}</span></td>
+                    <td class="px-6 py-3.5 text-right font-bold">{{ mv.quantity }}</td>
+                    <td class="px-6 py-3.5 text-right text-gray-700">₹{{ mv.value|inr }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="px-6 py-12 text-center text-gray-500">No stock movements logged yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "partials/_pagination.html" %}
+{% endblock %}
+

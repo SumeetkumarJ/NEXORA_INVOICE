@@ -1,0 +1,28 @@
+{% load nexora_tags %}
+<tr class="line-row border-b align-top" x-data="lineRow()" data-init="{{ row|to_json }}">
+  <td class="min-w-[16rem] p-1">
+    <div class="relative">
+      <input type="hidden" name="items-{{ row.index }}-item" :value="f.item">
+      <input type="hidden" name="items-{{ row.index }}-description" :value="f.description">
+      <input type="hidden" name="items-{{ row.index }}-unit" :value="f.unit">
+      <input type="hidden" name="items-{{ row.index }}-cess_rate" :value="f.cess_rate">
+      <input type="text" name="q" x-model="q" autocomplete="off" placeholder="Search item or type a description…"
+             class="w-full rounded border border-slate-300 px-2 py-1.5 text-sm" aria-label="Item"
+             @input="typed(); open = true" @focus="open = true" @keydown.escape="open = false"
+             hx-get="{% url 'inventory:item_search' %}" hx-trigger="input changed delay:200ms, focus"
+             hx-target="next .item-results" hx-swap="innerHTML" hx-vals='{"index": "{{ row.index }}", "mode": "{{ mode }}"}'>
+      <div class="item-results absolute z-30 mt-1 max-h-64 w-full overflow-y-auto rounded border bg-white shadow-lg" x-show="open" x-cloak @click.outside="open = false"></div>
+    </div>
+    <p x-show="lowStock" x-cloak class="mt-0.5 text-xs text-amber-600">Only <span x-text="stock"></span> in stock</p>
+    {% for field, message in row.errors.items %}<p class="mt-0.5 text-xs text-red-600">{{ field }}: {{ message }}</p>{% endfor %}
+  </td>
+  <td class="p-1"><input name="items-{{ row.index }}-hsn_sac" x-model="f.hsn_sac" class="w-20 rounded border border-slate-300 px-2 py-1.5 text-sm" aria-label="HSN"></td>
+  <td class="p-1"><input name="items-{{ row.index }}-quantity" x-model="f.quantity" inputmode="decimal" class="w-20 rounded border border-slate-300 px-2 py-1.5 text-right text-sm" aria-label="Quantity"></td>
+  <td class="p-1 text-xs text-slate-500" x-text="f.unit"></td>
+  <td class="p-1"><input name="items-{{ row.index }}-rate" x-model="f.rate" inputmode="decimal" class="w-24 rounded border border-slate-300 px-2 py-1.5 text-right text-sm" aria-label="Rate"></td>
+  <td class="p-1"><input name="items-{{ row.index }}-discount_percent" x-model="f.discount_percent" inputmode="decimal" class="w-16 rounded border border-slate-300 px-2 py-1.5 text-right text-sm" aria-label="Discount percent"></td>
+  <td class="p-1"><input name="items-{{ row.index }}-discount_amount" x-model="f.discount_amount" inputmode="decimal" class="w-16 rounded border border-slate-300 px-2 py-1.5 text-right text-sm" aria-label="Discount amount"></td>
+  <td class="p-1"><input name="items-{{ row.index }}-tax_rate" x-model="f.tax_rate" inputmode="decimal" class="w-16 rounded border border-slate-300 px-2 py-1.5 text-right text-sm" aria-label="Tax percent"></td>
+  <td class="whitespace-nowrap p-1 text-right font-medium" x-text="lineTotals[idx] || '0.00'"></td>
+  <td class="p-1 text-center"><button type="button" class="rounded px-2 py-1 text-red-600 hover:bg-red-50" @click="remove()" aria-label="Remove line">✕</button></td>
+</tr>

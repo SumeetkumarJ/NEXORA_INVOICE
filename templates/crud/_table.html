@@ -1,0 +1,34 @@
+{% load nexora_tags %}
+<div class="overflow-x-auto rounded-lg bg-white shadow">
+<table class="w-full text-sm">
+  <thead class="bg-slate-50 text-left text-slate-600"><tr>
+    {% for col in columns %}<th class="px-4 py-2 {% if col.align == 'right' %}text-right{% endif %}">{{ col.label }}</th>{% endfor %}
+    <th class="px-4 py-2 text-right">Actions</th></tr></thead>
+  <tbody>
+  {% for obj in page %}
+    <tr class="border-t hover:bg-slate-50">
+      {% for col in columns %}
+        <td class="px-4 py-2 {% if col.align == 'right' %}text-right{% endif %}">
+          {% with value=obj|attr:col.accessor %}
+            {% if col.kind == 'link' %}<a class="font-medium text-indigo-600" href="{% url config.url_ns|add:':edit' obj.pk %}">{{ value }}</a>
+            {% elif col.kind == 'money' %}{{ value|inr }}
+            {% elif col.kind == 'balance' %}{{ value|dr_cr }}
+            {% elif col.kind == 'qty' %}<span {% if obj.is_low_stock %}class="font-semibold text-amber-600"{% endif %}>{{ value|qty_fmt }}</span>
+            {% elif col.kind == 'bool' %}{% if value %}<span class="text-green-600">Yes</span>{% else %}<span class="text-slate-400">No</span>{% endif %}
+            {% elif col.kind == 'badge' %}<span class="rounded bg-slate-100 px-2 py-0.5 text-xs">{{ value }}</span>
+            {% else %}{{ value|default:"" }}{% endif %}
+          {% endwith %}
+        </td>
+      {% endfor %}
+      <td class="px-4 py-2 text-right whitespace-nowrap">
+        {% if config.url_ns == 'parties' %}<a class="text-indigo-600" href="{% url 'parties:statement' obj.pk %}">Statement</a> · {% endif %}
+        {% if config.url_ns == 'inventory:items' %}<a class="text-indigo-600" href="{% url 'inventory:stock_ledger' obj.pk %}">Stock</a> · {% endif %}
+        {% if config.manage_perm|can:request %}<a class="text-indigo-600" href="{% url config.url_ns|add:':edit' obj.pk %}">Edit</a>
+          {% if config.can_delete %}<form class="inline" method="post" action="{% url config.url_ns|add:':delete' obj.pk %}" onsubmit="return confirm('Delete this record?')">{% csrf_token %} · <button class="text-red-600">Delete</button></form>{% endif %}{% endif %}
+      </td>
+    </tr>
+  {% empty %}<tr><td colspan="{{ columns|length|add:1 }}" class="px-4 py-8 text-center text-slate-500">Nothing here yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "partials/_pagination.html" %}

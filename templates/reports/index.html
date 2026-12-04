@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-bold">Reports</h1>
+<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+{% for group, items in groups.items %}
+  <div class="rounded-lg bg-white p-4 shadow"><h2 class="mb-2 font-semibold text-slate-700">{{ group }}</h2>
+    <ul class="space-y-1 text-sm">{% for r in items %}<li><a class="text-indigo-600 hover:underline" href="{% url 'reports:view' r.slug %}">{{ r.title }}</a></li>{% endfor %}</ul></div>
+{% endfor %}
+</div>
+{% endblock %}

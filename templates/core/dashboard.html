@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load nexora_tags %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+  <h1 class="text-2xl font-bold">Dashboard</h1>
+  <form class="flex items-center gap-2 text-sm" method="get">
+    <input type="date" name="start" value="{{ start|date:'Y-m-d' }}" class="rounded border px-2 py-1">
+    <span>to</span>
+    <input type="date" name="end" value="{{ end|date:'Y-m-d' }}" class="rounded border px-2 py-1">
+    <button class="rounded bg-slate-800 px-3 py-1 text-white">Apply</button>
+  </form>
+</div>
+<div class="mb-4 flex flex-wrap gap-2">
+  {% if 'sales.manage'|can:request %}<a class="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700" href="{% url 'billing:create' %}">+ New invoice</a>{% endif %}
+  {% if 'purchases.manage'|can:request %}<a class="rounded bg-white px-4 py-2 text-sm font-semibold ring-1 ring-slate-300 hover:bg-slate-50" href="{% url 'purchases:create' %}">+ Purchase bill</a>{% endif %}
+  {% if 'payments.manage'|can:request %}<a class="rounded bg-white px-4 py-2 text-sm font-semibold ring-1 ring-slate-300 hover:bg-slate-50" href="{% url 'payments:create' %}">+ Receive payment</a>{% endif %}
+  {% if 'expenses.manage'|can:request %}<a class="rounded bg-white px-4 py-2 text-sm font-semibold ring-1 ring-slate-300 hover:bg-slate-50" href="{% url 'expenses:create' %}">+ Expense</a>{% endif %}
+</div>
+<div class="nx-kpi-grid grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  <div class="rounded-lg bg-white p-4 shadow"><p class="text-xs uppercase text-slate-500">Sales (net, ex-tax)</p><p class="mt-1 text-2xl font-bold">{{ active_business.currency_symbol }}{{ m.sales|inr }}</p></div>
+  <div class="rounded-lg bg-white p-4 shadow"><p class="text-xs uppercase text-slate-500">Purchases (ex-tax)</p><p class="mt-1 text-2xl font-bold">{{ active_business.currency_symbol }}{{ m.purchases|inr }}</p></div>
+  <div class="rounded-lg bg-white p-4 shadow"><p class="text-xs uppercase text-slate-500">To receive</p><p class="mt-1 text-2xl font-bold text-green-700">{{ active_business.currency_symbol }}{{ m.receivable|inr }}</p>{% if m.overdue %}<p class="text-xs text-red-600">{{ m.overdue }} overdue invoice{{ m.overdue|pluralize }}</p>{% endif %}</div>
+  <div class="rounded-lg bg-white p-4 shadow"><p class="text-xs uppercase text-slate-500">To pay</p><p class="mt-1 text-2xl font-bold text-red-700">{{ active_business.currency_symbol }}{{ m.payable|inr }}</p></div>
+  <div class="rounded-lg bg-white p-4 shadow"><p class="text-xs uppercase text-slate-500">Cash &amp; bank</p><p class="mt-1 text-2xl font-bold">{{ active_business.currency_symbol }}{{ m.cash_bank|inr }}</p></div>
+  <div class="rounded-lg bg-white p-4 shadow"><p class="text-xs uppercase text-slate-500">Low stock items</p><p class="mt-1 text-2xl font-bold {% if m.low_stock %}text-amber-600{% endif %}">{{ m.low_stock }}</p>{% if m.low_stock %}<a class="text-xs text-indigo-600" href="{% url 'inventory:low_stock' %}">View</a>{% endif %}</div>
+</div>
+<div class="mt-6 grid gap-4 lg:grid-cols-3">
+  <div class="rounded-lg bg-white p-4 shadow lg:col-span-2">
+    <h2 class="mb-2 font-semibold">Sales vs purchases</h2>
+    <canvas id="salesChart" height="110"></canvas>
+    {{ m.chart_labels|json_script:"chart-labels" }}{{ m.chart_sales|json_script:"chart-sales" }}{{ m.chart_purchases|json_script:"chart-purchases" }}
+  </div>
+  <div class="space-y-4">
+    <div class="rounded-lg bg-white p-4 shadow"><h2 class="mb-2 font-semibold">Top items</h2>
+      <ul class="space-y-1 text-sm">{% for r in m.top_items %}<li class="flex justify-between"><span>{{ r.description }}</span><span>{{ r.s|inr }}</span></li>{% empty %}<li class="text-slate-500">No sales yet.</li>{% endfor %}</ul></div>
+    <div class="rounded-lg bg-white p-4 shadow"><h2 class="mb-2 font-semibold">Top customers</h2>
+      <ul class="space-y-1 text-sm">{% for r in m.top_customers %}<li class="flex justify-between"><span>{{ r.party__name }}</span><span>{{ r.s|inr }}</span></li>{% empty %}<li class="text-slate-500">No sales yet.</li>{% endfor %}</ul></div>
+  </div>
+</div>
+<div class="mt-6 rounded-lg bg-white p-4 shadow">
+  <h2 class="mb-2 font-semibold">Recent transactions</h2>
+  <table class="w-full text-sm"><thead><tr class="border-b text-left text-slate-500"><th class="py-1">Date</th><th>Number</th><th>Party</th><th class="text-right">Total</th></tr></thead>
+  <tbody>{% for d in m.recent %}<tr class="border-b last:border-0"><td class="py-1">{{ d.date|date:"d M Y" }}</td><td><a class="text-indigo-600" href="{% url 'billing:detail' d.pk %}">{{ d.number }}</a></td><td>{{ d.party.name }}</td><td class="text-right">{{ d.grand_total|inr }}</td></tr>{% empty %}<tr><td colspan="4" class="py-3 text-slate-500">Nothing posted yet. Create your first invoice.</td></tr>{% endfor %}</tbody></table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var el = document.getElementById("salesChart");
+  if (!el || typeof Chart === "undefined") return;
+  new Chart(el, {
+    type: "bar",
+    data: { labels: JSON.parse(document.getElementById("chart-labels").textContent),
+      datasets: [
+        { label: "Sales", data: JSON.parse(document.getElementById("chart-sales").textContent), backgroundColor: "#4f46e5" },
+        { label: "Purchases", data: JSON.parse(document.getElementById("chart-purchases").textContent), backgroundColor: "#14b8a6" } ] },
+    options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+  });
+});
+</script>
+{% endblock %}

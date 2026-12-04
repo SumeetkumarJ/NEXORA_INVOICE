@@ -1,0 +1,39 @@
+# Local full stack: web + worker + beat + PostgreSQL + Redis.
+#   docker compose up --build
+x-app: &app
+  build: .
+  env_file: [.env.example]
+  environment: &env
+    DJANGO_SETTINGS_MODULE: config.settings.dev
+    DATABASE_URL: postgres://nexora:nexora@db:5432/nexora
+    CELERY_BROKER_URL: redis://redis:6379/0
+    CELERY_TASK_ALWAYS_EAGER: "false"
+    SECRET_KEY: dev-only-secret-change-me
+    DEBUG: "true"
+    NEXORA_AUTO_MAKEMIGRATIONS: "0"
+  depends_on: [db, redis]
+  volumes: [".:/app"]
+
+services:
+  web:
+    <<: *app
+    command: python manage.py runserver 0.0.0.0:8000
+    ports: ["8000:8000"]
+  worker:
+    <<: *app
+    environment: {<<: *env, NEXORA_RUN_MIGRATIONS: "0", NEXORA_AUTO_MAKEMIGRATIONS: "0"}
+    command: celery -A config worker -l info
+  beat:
+    <<: *app
+    environment: {<<: *env, NEXORA_RUN_MIGRATIONS: "0", NEXORA_AUTO_MAKEMIGRATIONS: "0"}
+    command: celery -A config beat -l info
+  db:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: nexora, POSTGRES_PASSWORD: nexora, POSTGRES_DB: nexora}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U nexora"], interval: 5s, retries: 10}
+  redis:
+    image: redis:7-alpine
+
+volumes:
+  pgdata:

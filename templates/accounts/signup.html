@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block public %}
+<div class="mt-8 rounded-lg bg-white p-8 shadow">
+  <h1 class="text-center text-2xl font-bold text-indigo-700">Start with NEXORA</h1>
+  <p class="mb-6 text-center text-sm text-slate-500">Creates your account and your first business.</p>
+  <form method="post" class="space-y-4">{% csrf_token %}
+    {% for e in form.non_field_errors %}<div class="rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{{ e }}</div>{% endfor %}
+    {% for field in form %}
+      <div>
+        {% if field.field.widget.input_type == 'checkbox' %}
+          <label class="flex items-center gap-2 text-sm">{{ field }} {{ field.label }}</label>
+        {% else %}
+          <label class="mb-1 block text-sm font-medium" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+        {% endif %}
+        {% for e in field.errors %}<p class="mt-1 text-xs text-red-600">{{ e }}</p>{% endfor %}
+      </div>
+    {% endfor %}
+    <button class="w-full rounded bg-indigo-600 py-2 font-semibold text-white hover:bg-indigo-700">Create account</button>
+  </form>
+  <p class="mt-4 text-center text-sm">Already registered? <a class="text-indigo-600 hover:underline" href="{% url 'accounts:login' %}">Sign in</a></p>
+</div>
+{% endblock %}

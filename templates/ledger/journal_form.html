@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Journal voucher{% endblock %}
+{% block content %}
+<form method="post" x-data="journalForm()" @jchange.window="recalc()" class="mx-auto max-w-5xl">{% csrf_token %}
+  <h1 class="mb-4 text-2xl font-bold">Journal voucher</h1>
+  {% if form.non_field_errors %}<div class="mb-3 rounded border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-800">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+  <div class="mb-4 grid gap-4 rounded-lg bg-white p-4 shadow md:grid-cols-3"><div><label class="mb-1 block text-sm font-medium">Date</label>{{ form.date }}{% for e in form.date.errors %}<p class="text-xs text-red-600">{{ e }}</p>{% endfor %}</div><div class="md:col-span-2"><label class="mb-1 block text-sm font-medium">Narration</label>{{ form.narration }}</div></div>
+  <div class="overflow-x-auto rounded-lg bg-white shadow"><table class="w-full text-sm"><thead class="bg-slate-50 text-left text-xs uppercase text-slate-500"><tr><th class="px-2 py-2">Account</th><th>Party</th><th class="text-right">Debit</th><th class="text-right">Credit</th><th>Narration</th><th></th></tr></thead>
+    <tbody id="journal-rows">{% for row in rows %}{% include "ledger/_journal_row.html" %}{% endfor %}</tbody></table>
+    <div class="border-t p-2"><button type="button" class="rounded border border-dashed border-indigo-400 px-3 py-1.5 text-sm text-indigo-700" hx-get="{% url 'ledger:journal_row' %}" hx-target="#journal-rows" hx-swap="beforeend" hx-vals='js:{index: Date.now() % 2000000000}'>+ Add line</button></div></div>
+  <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-white p-4 shadow">
+    <div class="text-sm">Debit <strong x-text="debit"></strong> · Credit <strong x-text="credit"></strong> · Difference <strong :class="balanced ? 'text-green-700' : 'text-red-600'" x-text="diff"></strong></div>
+    <button class="rounded bg-indigo-600 px-5 py-2 font-semibold text-white disabled:opacity-40" :disabled="!balanced">Post voucher</button></div>
+  <p class="mt-2 text-xs text-slate-500">Posted entries are permanent. To correct a mistake, reverse the entry and post a new one.</p>
+</form>
+{% endblock %}

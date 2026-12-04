@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Business settings{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-5xl"><h1 class="mb-4 text-2xl font-bold">Business settings</h1>
+  <form method="post" enctype="multipart/form-data" class="rounded-lg bg-white p-6 shadow">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="mb-4 rounded border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-800">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="grid gap-4 md:grid-cols-2">
+      {% for field in form %}{% if not field.name|slice:":7" == "prefix_" %}
+      <div class="{% if field.name == 'address' or field.name == 'invoice_terms' or field.name == 'bank_details' %}md:col-span-2{% endif %}">
+        {% if field.field.widget.input_type == 'checkbox' %}<label class="flex items-center gap-2 pt-6 text-sm">{{ field }} {{ field.label }}</label>
+        {% else %}<label class="mb-1 block text-sm font-medium" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% endif %}
+        {% if field.help_text %}<p class="mt-1 text-xs text-slate-500">{{ field.help_text }}</p>{% endif %}
+        {% for e in field.errors %}<p class="mt-1 text-xs text-red-600">{{ e }}</p>{% endfor %}
+      </div>{% endif %}{% endfor %}
+    </div>
+    <h2 class="mb-2 mt-8 font-semibold">Document number prefixes</h2>
+    <p class="mb-3 text-xs text-slate-500">Numbers look like <code>INV-2026-27-0001</code> (format above). Counters restart each financial year and never skip numbers.</p>
+    <div class="grid gap-4 md:grid-cols-4">{% for field in prefix_fields %}<div><label class="mb-1 block text-xs" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for e in field.errors %}<p class="text-xs text-red-600">{{ e }}</p>{% endfor %}</div>{% endfor %}</div>
+    <div class="mt-6"><button class="rounded bg-indigo-600 px-5 py-2 font-semibold text-white">Save settings</button></div>
+  </form></div>
+{% endblock %}

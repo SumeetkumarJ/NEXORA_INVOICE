@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load nexora_tags %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+  <h1 class="text-2xl font-bold">{{ title }}</h1>
+  {% if 'purchases.manage'|can:request %}<a class="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700" href="{% url 'purchases:create' %}?type={{ doc_type }}">+ New {{ doc_title|lower }}</a>{% endif %}
+</div>
+<form class="mb-3 flex flex-wrap items-center gap-2 text-sm" hx-get="{% url 'purchases:list' %}" hx-target="#doc-table" hx-trigger="input changed delay:300ms, change" hx-push-url="true" onsubmit="return false">
+  <input type="hidden" name="type" value="{{ doc_type }}">
+  <input name="q" value="{{ q }}" placeholder="Search number or party…" class="w-56 rounded border px-3 py-2" autocomplete="off">
+  <select name="status" class="rounded border px-2 py-2"><option value="">Any status</option>
+    <option value="draft" {% if status == 'draft' %}selected{% endif %}>Draft</option><option value="posted" {% if status == 'posted' %}selected{% endif %}>Posted</option><option value="void" {% if status == 'void' %}selected{% endif %}>Void</option></select>
+  {% if doc_type == "bill" %}
+  <select name="payment" class="rounded border px-2 py-2"><option value="">Any payment</option>
+    <option value="unpaid" {% if payment == 'unpaid' %}selected{% endif %}>Unpaid</option><option value="partial" {% if payment == 'partial' %}selected{% endif %}>Partly paid</option>
+    <option value="paid" {% if payment == 'paid' %}selected{% endif %}>Paid</option><option value="overdue" {% if payment == 'overdue' %}selected{% endif %}>Overdue</option></select>
+  {% endif %}
+  <input type="date" name="start" value="{{ start|date:'Y-m-d' }}" class="rounded border px-2 py-2"><span>to</span><input type="date" name="end" value="{{ end|date:'Y-m-d' }}" class="rounded border px-2 py-2">
+</form>
+<div id="doc-table">{% include "purchases/_list_table.html" %}</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Documents{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-bold">Documents</h1>
+<form method="post" enctype="multipart/form-data" class="max-w-4xl rounded-xl bg-white p-5 shadow">{% csrf_token %}
+{% include "partials/_form_fields.html" %}
+<button class="mt-4 rounded bg-indigo-600 px-4 py-2 text-white">Upload document</button>
+</form>
+<ul class="mt-4 max-w-4xl divide-y rounded-xl bg-white px-5 shadow">
+{% for doc in page %}<li class="flex justify-between gap-3 py-4"><a class="font-semibold text-indigo-700" href="{% url 'workspace:download' doc.pk %}">{{ doc.title }}</a><small>{{ doc.created_at|date:"d M Y" }}</small></li>
+{% empty %}<li class="py-4">No documents uploaded yet.</li>{% endfor %}
+</ul>{% include "partials/_pagination.html" %}
+{% endblock %}

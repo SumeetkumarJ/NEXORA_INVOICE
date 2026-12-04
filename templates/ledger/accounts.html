@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load nexora_tags %}
+{% block title %}Chart of accounts{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-2"><h1 class="text-2xl font-bold">Chart of accounts</h1>
+  <div class="flex gap-2">{% if 'ledger.manage'|can:request %}<a class="rounded px-3 py-2 text-sm ring-1 ring-slate-300" href="{% url 'ledger:journal_create' %}">Journal voucher</a><a class="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white" href="{% url 'ledger:account_create' %}">+ New account</a>{% endif %}</div></div>
+<div class="overflow-x-auto rounded-lg bg-white shadow"><table class="w-full text-sm"><thead class="bg-slate-50 text-left text-slate-600"><tr><th class="px-4 py-2">Code</th><th>Name</th><th>Type</th><th class="text-right">Balance</th><th class="px-4 text-right">Actions</th></tr></thead>
+<tbody>{% for r in rows %}<tr class="border-t {% if r.account.is_group %}bg-slate-50 font-semibold{% endif %}"><td class="px-4 py-2">{{ r.account.code }}</td>
+<td>{% if r.account.is_group %}{{ r.account.name }}{% else %}<a class="text-indigo-600" href="{% url 'ledger:account_detail' r.account.pk %}">{{ r.account.name }}</a>{% endif %}{% if not r.account.is_active %} <span class="text-xs text-slate-400">(inactive)</span>{% endif %}</td>
+<td>{{ r.account.get_account_type_display }}</td><td class="text-right">{% if not r.account.is_group %}{{ r.balance|inr }}{% endif %}</td>
+<td class="px-4 text-right">{% if 'ledger.manage'|can:request %}<a class="text-indigo-600" href="{% url 'ledger:account_edit' r.account.pk %}">Edit</a>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<p class="mt-2 text-xs text-slate-500">Balances are shown on each account's normal side. System accounts (used by the posting engine) cannot change type.</p>
+{% endblock %}

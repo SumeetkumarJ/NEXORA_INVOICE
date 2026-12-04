@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load nexora_tags %}
+{% block title %}{{ report.title }}{% endblock %}
+{% block content %}
+<div class="mb-3 flex flex-wrap items-start justify-between gap-2">
+  <div><h1 class="text-2xl font-bold">{{ report.title }}</h1><p class="text-sm text-slate-500">{{ report.subtitle }}</p></div>
+  <div class="flex flex-wrap items-center gap-2 text-sm">
+    <form method="get" class="flex items-center gap-2">
+      {% if mode == 'range' %}<input type="date" name="start" value="{{ start|date:'Y-m-d' }}" class="rounded border px-2 py-1"><span>to</span>{% endif %}
+      {% if mode != 'none' %}<input type="date" name="end" value="{{ end|date:'Y-m-d' }}" class="rounded border px-2 py-1">{% endif %}
+      {% if mode != 'none' %}<button class="rounded bg-slate-800 px-3 py-1 text-white">Apply</button>{% endif %}
+    </form>
+    {% if 'reports.export'|can:request %}<a class="rounded px-3 py-1 ring-1 ring-slate-300" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}format=xlsx">Excel</a><a class="rounded px-3 py-1 ring-1 ring-slate-300" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}format=csv">CSV</a><a class="rounded px-3 py-1 ring-1 ring-slate-300" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}format=json">JSON</a>{% endif %}
+    <button class="rounded px-3 py-1 ring-1 ring-slate-300" onclick="window.print()">Print</button>
+  </div>
+</div>
+{% if report.balanced is not None %}<div class="mb-3 rounded border px-3 py-2 text-sm {% if report.balanced %}border-green-300 bg-green-50 text-green-800{% else %}border-red-300 bg-red-50 text-red-800{% endif %}">{% if report.balanced %}Books are balanced.{% else %}Books do NOT balance. Run <code>manage.py reconcile_balances</code>.{% endif %}</div>{% endif %}
+<div class="overflow-x-auto rounded-lg bg-white shadow">
+<table class="w-full text-sm">
+  <thead class="bg-slate-50 text-left text-slate-600"><tr>{% for h in report.headers %}<th class="px-4 py-2 {% if forloop.counter0 in report.numeric %}text-right{% endif %}">{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in report.rows %}
+    {% if row.title %}<tr class="bg-slate-100"><td class="px-4 py-2 font-semibold" colspan="{{ report.headers|length }}">{{ row.title }}</td></tr>
+    {% elif row.cells %}<tr class="border-t bg-slate-50 font-semibold">{% for c in row.cells %}<td class="px-4 py-2 {% if forloop.counter0 in report.numeric %}text-right{% endif %}">{% if forloop.counter0 in report.numeric %}{{ c|inr }}{% else %}{{ c }}{% endif %}</td>{% endfor %}</tr>
+    {% else %}<tr class="border-t hover:bg-slate-50">{% for c in row %}<td class="px-4 py-2 {% if forloop.counter0 in report.numeric %}text-right{% endif %}">{% if forloop.counter0 in report.numeric %}{{ c|inr }}{% elif c.year %}{{ c|date:"d M Y" }}{% else %}{{ c }}{% endif %}</td>{% endfor %}</tr>{% endif %}
+  {% empty %}<tr><td colspan="{{ report.headers|length }}" class="px-4 py-8 text-center text-slate-500">No data for this period.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% for n in report.notes %}<p class="mt-2 text-xs text-slate-500">{{ n }}</p>{% endfor %}
+{% endblock %}

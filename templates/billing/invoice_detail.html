@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load nexora_tags %}
+{% block title %}{{ invoice.number|default:"Draft" }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-5xl">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <h1 class="text-2xl font-bold">{{ doc_title }} {{ invoice.number|default:"(draft)" }}</h1>
+      <span class="rounded px-2 py-0.5 text-xs {% if invoice.status == 'posted' %}bg-green-100 text-green-800{% elif invoice.status == 'void' %}bg-red-100 text-red-800{% else %}bg-slate-100{% endif %}">{{ invoice.get_status_display }}</span>
+      {% if invoice.payment_status %}<span class="ml-1 text-sm text-slate-500">{{ invoice.payment_status|title }}</span>{% endif %}
+    </div>
+    <div class="flex flex-wrap gap-2 text-sm">
+      {% if invoice.status == 'draft' %}
+        {% if 'sales.manage'|can:request %}
+        <a class="rounded bg-indigo-600 px-3 py-2 font-semibold text-white" href="{% url 'billing:edit' invoice.pk %}">Edit</a>
+        <a class="rounded bg-white px-3 py-2 ring-1 ring-slate-300" href="{% url 'billing:print' invoice.pk %}" target="_blank">Print</a>
+        <a class="rounded bg-white px-3 py-2 ring-1 ring-slate-300" href="{% url 'billing:pdf' invoice.pk %}">PDF</a>
+        <form method="post" action="{% url 'billing:delete' invoice.pk %}" onsubmit="return confirm('Delete this draft?')">{% csrf_token %}<button class="rounded px-3 py-2 text-red-600 ring-1 ring-red-200">Delete</button></form>
+        {% endif %}
+      {% elif invoice.status == 'posted' %}
+        {% if 'sales.manage'|can:request %}<a class="rounded bg-indigo-600 px-3 py-2 font-semibold text-white" href="{% url 'billing:edit' invoice.pk %}">Edit</a>{% endif %}
+        <a class="rounded bg-white px-3 py-2 ring-1 ring-slate-300" href="{% url 'billing:print' invoice.pk %}" target="_blank">Print</a>
+        <a class="rounded bg-white px-3 py-2 ring-1 ring-slate-300" href="{% url 'billing:print' invoice.pk %}?thermal=1" target="_blank">Thermal</a>
+        <a class="rounded bg-white px-3 py-2 ring-1 ring-slate-300" href="{% url 'billing:pdf' invoice.pk %}">PDF</a>
+        {% if invoice.doc_type == 'invoice' %}
+          {% if invoice.balance_due > 0 and 'payments.manage'|can:request %}<a class="rounded bg-emerald-600 px-3 py-2 font-semibold text-white" href="{% url 'billing:payment' invoice.pk %}">Record payment</a>{% endif %}
+          {% if 'sales.manage'|can:request %}<a class="rounded bg-white px-3 py-2 ring-1 ring-slate-300" href="{% url 'billing:create' %}?type=credit_note&original={{ invoice.pk }}">Credit note</a>{% endif %}
+        {% elif invoice.doc_type == 'quotation' and 'sales.manage'|can:request %}
+          <form method="post" action="{% url 'billing:convert' invoice.pk %}">{% csrf_token %}<button class="rounded bg-indigo-600 px-3 py-2 font-semibold text-white">Convert to invoice</button></form>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-3">
+    <div class="rounded-lg bg-white p-4 shadow md:col-span-2">
+      <p class="text-sm text-slate-500">Billed to</p>
+      <p class="font-semibold">{{ invoice.party.name }}</p>
+      <p class="text-sm text-slate-600">{{ invoice.party.billing_address|linebreaksbr }}</p>
+      {% if invoice.party.gstin %}<p class="text-sm">GSTIN: {{ invoice.party.gstin }}</p>{% endif %}
+    </div>
+    <div class="rounded-lg bg-white p-4 text-sm shadow">
+      <div class="flex justify-between"><span>Date</span><span>{{ invoice.date|date:"d M Y" }}</span></div>
+      {% if invoice.due_date %}<div class="flex justify-between"><span>Due</span><span>{{ invoice.due_date|date:"d M Y" }}</span></div>{% endif %}
+      <div class="flex justify-between"><span>Place of supply</span><span>{{ invoice.place_of_supply|default:"-" }}</span></div>
+      {% if invoice.original_invoice %}<div class="flex justify-between"><span>Against</span><a class="text-indigo-600" href="{% url 'billing:detail' invoice.original_invoice.pk %}">{{ invoice.original_invoice.number }}</a></div>{% endif %}
+      {% if invoice.journal_entry_id %}<div class="flex justify-between"><span>Journal</span><a class="text-indigo-600" href="{% url 'ledger:journal_detail' invoice.journal_entry_id %}">#{{ invoice.journal_entry_id }}</a></div>{% endif %}
+    </div>
+  </div>
+
+  <div class="mt-4 overflow-x-auto rounded-lg bg-white shadow">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 text-left text-xs uppercase text-slate-500"><tr><th class="px-3 py-2">#</th><th>Item</th><th>HSN</th><th class="text-right">Qty</th><th class="text-right">Rate</th><th class="text-right">Disc</th><th class="text-right">Taxable</th><th class="text-right">GST</th><th class="px-3 text-right">Amount</th></tr></thead>
+      <tbody>{% for it in items %}<tr class="border-t"><td class="px-3 py-2">{{ forloop.counter }}</td><td>{{ it.description }}</td><td>{{ it.hsn_sac }}</td><td class="text-right">{{ it.quantity|qty_fmt }} {{ it.unit }}</td><td class="text-right">{{ it.rate|inr }}</td><td class="text-right">{{ it.discount_percent }}%</td><td class="text-right">{{ it.taxable_value|inr }}</td><td class="text-right">{{ it.tax_rate }}%</td><td class="px-3 text-right">{{ it.line_total|inr }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+
+  <div class="mt-4 grid gap-4 md:grid-cols-2">
+    <div class="rounded-lg bg-white p-4 text-sm shadow">
+      <p class="text-slate-500">Amount in words</p><p class="font-medium">{{ words }}</p>
+      {% if invoice.notes %}<p class="mt-3 text-slate-500">Notes</p><p>{{ invoice.notes }}</p>{% endif %}
+    </div>
+    <div class="rounded-lg bg-white p-4 text-sm shadow">
+      <div class="flex justify-between"><span>Taxable value</span><span>{{ invoice.subtotal|inr }}</span></div>
+      {% if invoice.cgst %}<div class="flex justify-between"><span>CGST</span><span>{{ invoice.cgst|inr }}</span></div><div class="flex justify-between"><span>SGST</span><span>{{ invoice.sgst|inr }}</span></div>{% endif %}
+      {% if invoice.igst %}<div class="flex justify-between"><span>IGST</span><span>{{ invoice.igst|inr }}</span></div>{% endif %}
+      {% if invoice.cess %}<div class="flex justify-between"><span>Cess</span><span>{{ invoice.cess|inr }}</span></div>{% endif %}
+      {% if invoice.additional_charges %}<div class="flex justify-between"><span>Additional charges</span><span>{{ invoice.additional_charges|inr }}</span></div>{% endif %}
+      {% if invoice.round_off %}<div class="flex justify-between text-slate-500"><span>Round off</span><span>{{ invoice.round_off|inr }}</span></div>{% endif %}
+      <div class="mt-1 flex justify-between border-t pt-2 text-lg font-bold"><span>Total</span><span>{{ active_business.currency_symbol }}{{ invoice.grand_total|inr }}</span></div>
+      {% if invoice.status == 'posted' %}<div class="flex justify-between"><span>Paid / adjusted</span><span>{{ invoice.amount_paid|inr }}</span></div><div class="flex justify-between font-semibold"><span>Balance due</span><span>{{ invoice.balance_due|inr }}</span></div>{% endif %}
+    </div>
+  </div>
+
+  {% if allocations %}<div class="mt-4 rounded-lg bg-white p-4 shadow"><h2 class="mb-2 font-semibold">Payments</h2><ul class="text-sm">{% for a in allocations %}<li class="flex justify-between border-b py-1 last:border-0"><a class="text-indigo-600" href="{% url 'payments:detail' a.payment_id %}">{{ a.payment.number }} · {{ a.payment.date|date:"d M Y" }} · {{ a.payment.get_mode_display }}</a><span>{{ a.amount|inr }}{% if a.payment.status == 'void' %} (void){% endif %}</span></li>{% endfor %}</ul></div>{% endif %}
+  {% if credit_notes %}<div class="mt-4 rounded-lg bg-white p-4 shadow"><h2 class="mb-2 font-semibold">Credit notes</h2><ul class="text-sm">{% for c in credit_notes %}<li><a class="text-indigo-600" href="{% url 'billing:detail' c.pk %}">{{ c.number|default:"Draft" }}</a> · {{ c.grand_total|inr }} · {{ c.get_status_display }}</li>{% endfor %}</ul></div>{% endif %}
+
+  {% if invoice.status == 'posted' and 'sales.manage'|can:request %}
+  <details class="mt-4 rounded-lg bg-white p-4 shadow">
+    <summary class="cursor-pointer text-sm font-semibold text-red-700">Void this {{ doc_title|lower }}</summary>
+    <form method="post" action="{% url 'billing:void' invoice.pk %}" class="mt-3 flex flex-wrap items-end gap-2" onsubmit="return confirm('Void this document? Accounting and stock entries will be reversed.')">{% csrf_token %}
+      <div><label class="mb-1 block text-xs" for="id_reason">Reason</label>{{ void_form.reason }}</div>
+      <button class="rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white">Void</button>
+    </form>
+    <p class="mt-2 text-xs text-slate-500">You can edit this {{ doc_title|lower }} anytime, or void it to reverse accounting and stock entries.</p>
+  </details>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+# Runtime dependencies. Versions are lower bounds with an upper cap on the framework.
+Pillow>=10
+Django>=5.2,<5.3
+psycopg[binary]>=3.2          # PostgreSQL driver (use PostgreSQL in production)
+celery>=5.4,<6                # background jobs (optional in dev: tasks run eagerly)
+redis>=5.0                    # Celery broker / result backend
+whitenoise>=6.7               # static files in production
+gunicorn>=22.0
+openpyxl>=3.1                 # Excel report export
+sentry-sdk>=2.0               # optional error reporting (enabled by SENTRY_DSN)
+djangorestframework>=3.16,<3.18

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load nexora_tags %}
+{% block title %}Stock · {{ item.name }}{% endblock %}
+{% block content %}
+<h1 class="mb-1 text-2xl font-bold">{{ item.name }}</h1><p class="mb-4 text-sm text-slate-500">On hand <strong>{{ item.current_stock|qty_fmt }} {{ item.unit }}</strong> · average cost {{ item.avg_cost }} · value {{ item.stock_value|inr }}</p>
+<div class="overflow-x-auto rounded-lg bg-white shadow"><table class="w-full text-sm"><thead class="bg-slate-50 text-left text-slate-600"><tr><th class="px-4 py-2">Date</th><th>Type</th><th>Warehouse</th><th>Reference</th><th class="text-right">Qty</th><th class="text-right">Unit cost</th><th class="px-4 text-right">Balance</th></tr></thead>
+<tbody>{% for r in page %}<tr class="border-t"><td class="px-4 py-2">{{ r.date|date:"d M Y" }}</td><td>{{ r.get_movement_type_display }}</td><td>{{ r.warehouse.name }}</td><td>{{ r.note }}</td><td class="text-right {% if r.quantity < 0 %}text-red-600{% else %}text-green-700{% endif %}">{{ r.quantity|qty_fmt }}</td><td class="text-right">{{ r.unit_cost }}</td><td class="px-4 text-right">{{ r.balance_after|qty_fmt }}</td></tr>{% empty %}<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">No movements yet.</td></tr>{% endfor %}</tbody></table></div>
+{% include "partials/_pagination.html" %}
+{% endblock %}

@@ -1,0 +1,3 @@
+# Optional: server-side PDF rendering. Needs Pango system libraries (see Dockerfile).
+# Without it, invoices fall back to the print-optimised HTML page ("Save as PDF" in the browser).
+weasyprint>=62

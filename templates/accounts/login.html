@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block public %}
+<div class="mt-12 rounded-lg bg-white p-8 shadow">
+  <h1 class="text-center text-3xl font-bold tracking-wide text-indigo-700">NEXORA</h1>
+  <p class="mb-6 text-center text-sm text-slate-500">Accounting, billing &amp; inventory</p>
+  <form method="post" class="space-y-4">{% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% for e in form.non_field_errors %}<div class="rounded border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{{ e }}</div>{% endfor %}
+    <div><label class="mb-1 block text-sm font-medium" for="{{ form.email.id_for_label }}">Email</label>{{ form.email }}{% for e in form.email.errors %}<p class="text-xs text-red-600">{{ e }}</p>{% endfor %}</div>
+    <div><label class="mb-1 block text-sm font-medium" for="{{ form.password.id_for_label }}">Password</label>{{ form.password }}</div>
+    <button class="w-full rounded bg-indigo-600 py-2 font-semibold text-white hover:bg-indigo-700">Sign in</button>
+  </form>
+  <p class="mt-4 text-center text-sm">New to NEXORA? <a class="text-indigo-600 hover:underline" href="{% url 'accounts:signup' %}">Create an account</a></p>
+</div>
+{% endblock %}

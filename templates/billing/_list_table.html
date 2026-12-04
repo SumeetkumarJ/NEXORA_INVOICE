@@ -1,0 +1,20 @@
+{% load nexora_tags %}
+<div class="overflow-x-auto rounded-lg bg-white shadow">
+<table class="w-full text-sm">
+  <thead class="bg-slate-50 text-left text-slate-600"><tr><th class="px-4 py-2">Number</th><th>Date</th><th>Party</th><th>Status</th><th class="text-right">Total</th><th class="text-right">Balance</th><th class="px-4 text-right">Payment</th>{% if doc_type == "invoice" %}<th class="px-4">Actions</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for d in page %}
+    <tr class="border-t hover:bg-slate-50">
+      <td class="px-4 py-2"><a class="font-medium text-indigo-600" href="{% url 'billing:detail' d.pk %}">{% if d.number %}{{ d.number }}{% else %}Draft #{{ d.pk }}{% endif %}</a></td>
+      <td>{{ d.date|date:"d M Y" }}</td><td>{{ d.party.name }}</td>
+      <td><span class="rounded px-2 py-0.5 text-xs {% if d.status == 'posted' %}bg-green-100 text-green-800{% elif d.status == 'void' %}bg-red-100 text-red-800{% elif d.status == 'converted' %}bg-blue-100 text-blue-800{% else %}bg-slate-100 text-slate-700{% endif %}">{{ d.get_status_display }}</span></td>
+      <td class="text-right">{{ d.grand_total|inr }}</td>
+      <td class="text-right">{% if d.status == 'posted' and d.doc_type == 'invoice' %}{{ d.balance_due|inr }}{% endif %}</td>
+      <td class="px-4 text-right">{% if d.payment_status == 'paid' %}<span class="text-green-700">Paid</span>{% elif d.payment_status == 'partial' %}<span class="text-amber-600">Partial</span>{% elif d.payment_status == 'unpaid' and d.doc_type == 'invoice' %}<span class="{% if d.due_date and d.due_date < today %}text-red-600 font-semibold{% else %}text-slate-600{% endif %}">{% if d.due_date and d.due_date < today %}Overdue{% else %}Unpaid{% endif %}</span>{% endif %}</td>
+      {% if doc_type == "invoice" %}<td class="px-4"><a class="invoice-list-action" href="{% url 'billing:detail' d.pk %}" data-invoice-api="{% url 'api:invoices-detail' active_business.pk d.pk %}" data-currency="{{ active_business.currency_symbol }}" data-print="{% url 'billing:print' d.pk %}" {% if 'sales.manage'|can:request %}data-edit="{% url 'billing:edit' d.pk %}"{% endif %}>Preview</a></td>{% endif %}
+    </tr>
+  {% empty %}<tr><td colspan="{% if doc_type == 'invoice' %}8{% else %}7{% endif %}" class="px-4 py-8 text-center text-slate-500">No matching documents. Clear the filters or create a new {{ doc_title|lower }}.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "partials/_pagination.html" %}

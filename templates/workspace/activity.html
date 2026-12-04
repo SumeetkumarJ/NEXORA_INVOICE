@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Invoice activity{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-bold">Invoice activity</h1>
+<div class="overflow-x-auto rounded-xl bg-white px-5 shadow"><table class="w-full text-left text-sm">
+<thead><tr class="border-b"><th class="py-3">Time</th><th>User</th><th>Action</th><th>Document</th></tr></thead>
+<tbody>{% for event in page %}<tr class="border-b"><td class="py-3">{{ event.timestamp|date:"d M Y, H:i" }}</td><td>{{ event.user.display_name|default:"System" }}</td><td>{{ event.get_action_display }}</td><td>{{ event.object_repr }}</td></tr>
+{% empty %}<tr><td colspan="4" class="py-4">No invoice activity recorded yet.</td></tr>{% endfor %}</tbody>
+</table></div>{% include "partials/_pagination.html" %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load nexora_tags %}
+{% block title %}Stock adjustments{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-2"><h1 class="text-2xl font-bold">Stock adjustments &amp; transfers</h1>
+  {% if 'stock.manage'|can:request %}<div class="flex gap-2"><a class="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white" href="{% url 'inventory:adjustment_create' %}">+ Adjustment</a><a class="rounded px-4 py-2 text-sm ring-1 ring-slate-300" href="{% url 'inventory:transfer_create' %}">+ Transfer</a></div>{% endif %}</div>
+<h2 class="mb-2 font-semibold">Adjustments</h2>
+<div class="mb-6 overflow-x-auto rounded-lg bg-white shadow"><table class="w-full text-sm"><thead class="bg-slate-50 text-left text-slate-600"><tr><th class="px-4 py-2">Number</th><th>Date</th><th>Item</th><th>Warehouse</th><th class="text-right">Change</th><th class="px-4">Reason</th></tr></thead>
+<tbody>{% for a in rows %}<tr class="border-t"><td class="px-4 py-2">{{ a.number }}</td><td>{{ a.date|date:"d M Y" }}</td><td>{{ a.item.name }}</td><td>{{ a.warehouse.name }}</td><td class="text-right {% if a.quantity_change < 0 %}text-red-600{% else %}text-green-700{% endif %}">{{ a.quantity_change|qty_fmt }}</td><td class="px-4">{{ a.reason }}</td></tr>{% empty %}<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">None yet.</td></tr>{% endfor %}</tbody></table></div>
+<h2 class="mb-2 font-semibold">Transfers</h2>
+<div class="overflow-x-auto rounded-lg bg-white shadow"><table class="w-full text-sm"><thead class="bg-slate-50 text-left text-slate-600"><tr><th class="px-4 py-2">Number</th><th>Date</th><th>Item</th><th>From</th><th>To</th><th class="px-4 text-right">Qty</th></tr></thead>
+<tbody>{% for t in transfers %}<tr class="border-t"><td class="px-4 py-2">{{ t.number }}</td><td>{{ t.date|date:"d M Y" }}</td><td>{{ t.item.name }}</td><td>{{ t.from_warehouse.name }}</td><td>{{ t.to_warehouse.name }}</td><td class="px-4 text-right">{{ t.quantity|qty_fmt }}</td></tr>{% empty %}<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">None yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

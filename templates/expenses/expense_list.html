@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load nexora_tags %}
+{% block title %}Expenses{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-2"><h1 class="text-2xl font-bold">Expenses <span class="ml-2 text-base font-normal text-slate-500">Total {{ active_business.currency_symbol }}{{ total|inr }}</span></h1>
+  {% if 'expenses.manage'|can:request %}<a class="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white" href="{% url 'expenses:create' %}">+ New expense</a>{% endif %}</div>
+<form class="mb-3 flex flex-wrap gap-2 text-sm" method="get"><input name="q" value="{{ q }}" placeholder="Search…" class="rounded border px-3 py-2"><input type="date" name="start" value="{{ start|date:'Y-m-d' }}" class="rounded border px-2 py-2"><input type="date" name="end" value="{{ end|date:'Y-m-d' }}" class="rounded border px-2 py-2"><button class="rounded bg-slate-800 px-3 py-2 text-white">Filter</button></form>
+<div class="overflow-x-auto rounded-lg bg-white shadow"><table class="w-full text-sm"><thead class="bg-slate-50 text-left text-slate-600"><tr><th class="px-4 py-2">Number</th><th>Date</th><th>Category</th><th>Payee</th><th>Paid from</th><th class="text-right">Amount</th><th class="px-4 text-right">Actions</th></tr></thead>
+<tbody>{% for e in page %}<tr class="border-t"><td class="px-4 py-2">{{ e.number }}</td><td>{{ e.date|date:"d M Y" }}</td><td>{{ e.category.name }}</td><td>{{ e.payee }}</td><td>{{ e.paid_from.name }}</td><td class="text-right {% if e.status == 'void' %}text-slate-400 line-through{% endif %}">{{ e.amount|inr }}</td>
+<td class="px-4 text-right">{% if e.status == 'posted' and 'expenses.manage'|can:request %}<form class="inline" method="post" action="{% url 'expenses:void' e.pk %}" onsubmit="return confirm('Void this expense?')">{% csrf_token %}<button class="text-red-600">Void</button></form>{% elif e.status == 'void' %}<span class="text-red-600">Void</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">No expenses recorded.</td></tr>{% endfor %}</tbody></table></div>
+{% include "partials/_pagination.html" %}
+{% endblock %}

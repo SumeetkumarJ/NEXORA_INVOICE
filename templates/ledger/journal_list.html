@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load nexora_tags %}
+{% block title %}Journal{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-2"><h1 class="text-2xl font-bold">Journal</h1>{% if 'ledger.manage'|can:request %}<a class="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white" href="{% url 'ledger:journal_create' %}">+ Journal voucher</a>{% endif %}</div>
+<form class="mb-3 flex flex-wrap gap-2 text-sm" method="get"><input name="q" value="{{ q }}" placeholder="Search…" class="rounded border px-3 py-2"><input type="date" name="start" value="{{ start|date:'Y-m-d' }}" class="rounded border px-2 py-2"><input type="date" name="end" value="{{ end|date:'Y-m-d' }}" class="rounded border px-2 py-2"><button class="rounded bg-slate-800 px-3 py-2 text-white">Filter</button></form>
+<div class="overflow-x-auto rounded-lg bg-white shadow"><table class="w-full text-sm"><thead class="bg-slate-50 text-left text-slate-600"><tr><th class="px-4 py-2">#</th><th>Date</th><th>Reference</th><th>Narration</th><th class="px-4">Source</th></tr></thead>
+<tbody>{% for e in page %}<tr class="border-t hover:bg-slate-50"><td class="px-4 py-2"><a class="text-indigo-600" href="{% url 'ledger:journal_detail' e.pk %}">JE#{{ e.pk }}</a></td><td>{{ e.date|date:"d M Y" }}</td><td>{{ e.reference }}</td><td>{{ e.narration }}{% if e.is_reversal %} <span class="rounded bg-amber-100 px-1 text-xs text-amber-800">reversal</span>{% endif %}</td><td class="px-4">{{ e.source_type|default:"manual" }}</td></tr>{% empty %}<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">No entries.</td></tr>{% endfor %}</tbody></table></div>
+{% include "partials/_pagination.html" %}
+{% endblock %}

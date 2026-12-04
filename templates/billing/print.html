@@ -1,0 +1,600 @@
+{% load nexora_tags %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ invoice.number|default:"Draft" }} — {{ business.name }}</title>
+  {% if thermal %}
+  <style>
+    @page { size: 80mm auto; margin: 4mm; }
+  </style>
+  {% else %}
+  <style>
+    @page { size: A4; margin: 10mm; }
+  </style>
+  {% endif %}
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, Helvetica, sans-serif;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #1e293b;
+      background: #f1f5f9;
+    }
+    body.thermal {
+      font-size: 11px;
+      background: #ffffff;
+    }
+    .noprint {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .noprint-actions { display: flex; align-items: center; gap: 10px; }
+    .btn-print {
+      background: #14539a;
+      color: #fff;
+      border: 0;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-print:hover { background: #10437d; }
+    .btn-link {
+      color: #e2e8f0;
+      text-decoration: none;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+    }
+    .btn-link:hover { background: #1e293b; }
+
+    .sheet {
+      width: 210mm;
+      max-width: 100%;
+      margin: 18px auto;
+      background: #ffffff;
+      padding: 16px 20px;
+      box-shadow: 0 4px 24px rgba(15, 23, 42, 0.08);
+      border-radius: 4px;
+    }
+    body.thermal .sheet {
+      width: 100%;
+      margin: 0;
+      padding: 4px;
+      box-shadow: none;
+      border-radius: 0;
+    }
+
+    @media print {
+      body { background: #ffffff; }
+      .noprint { display: none !important; }
+      .sheet {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        border-radius: 0;
+      }
+    }
+
+    .r { text-align: right; }
+    .c { text-align: center; }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .muted { color: #64748b; }
+
+    /* Header */
+    .doc-header {
+      display: table;
+      width: 100%;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid #e2e8f0;
+      margin-bottom: 12px;
+    }
+    .doc-header-left, .doc-header-right {
+      display: table-cell;
+      vertical-align: top;
+    }
+    .doc-header-right {
+      text-align: right;
+      width: 34%;
+    }
+    .biz-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .biz-logo { max-height: 36px; max-width: 110px; object-fit: contain; }
+    .biz-name {
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    body.thermal .biz-name { font-size: 15px; }
+    .biz-meta { font-size: 10.5px; color: #475569; margin-top: 2px; }
+    .doc-type-label {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #475569;
+      text-transform: uppercase;
+    }
+    .status-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .status-pill.void { background: #fee2e2; color: #991b1b; }
+
+    /* Info card */
+    .info-card {
+      background: #eef5fc;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: table;
+      width: 100%;
+    }
+    .bill-to {
+      display: table-cell;
+      width: 53%;
+      vertical-align: top;
+      padding-right: 14px;
+    }
+    .bill-to-label { font-size: 10.5px; color: #64748b; font-weight: 600; margin-bottom: 2px; }
+    .party-name { font-size: 13.5px; font-weight: 700; color: #0f172a; margin-bottom: 3px; }
+    .party-line { font-size: 11px; color: #334155; }
+    .meta-panel {
+      display: table-cell;
+      width: 47%;
+      vertical-align: top;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .meta-grid {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .meta-grid td {
+      padding: 3px 6px;
+      vertical-align: top;
+      border: 0;
+      width: 50%;
+    }
+    .meta-k { font-size: 10px; font-weight: 700; color: #0f172a; }
+    .meta-v { font-size: 11px; color: #334155; }
+
+    /* Main items table */
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+    }
+    .items-table thead th {
+      background: #14539a;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 7px 7px;
+      text-align: left;
+      border: 0;
+    }
+    .items-table thead th.r { text-align: right; }
+    .items-table thead th.c { text-align: center; }
+    .items-table tbody td {
+      padding: 7px 7px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+      font-size: 11px;
+    }
+    .items-table tbody tr:nth-child(even) { background: #f8fafc; }
+    .item-title { font-weight: 600; color: #0f172a; }
+    .item-sub { font-size: 9.5px; color: #64748b; }
+
+    /* Summary & totals */
+    .summary-wrap {
+      display: table;
+      width: 100%;
+      margin-top: 6px;
+      margin-bottom: 12px;
+      page-break-inside: avoid;
+    }
+    .summary-left {
+      display: table-cell;
+      width: 56%;
+      vertical-align: top;
+      padding-right: 18px;
+    }
+    .summary-right {
+      display: table-cell;
+      width: 44%;
+      vertical-align: top;
+    }
+    .item-count { font-size: 11px; color: #334155; margin-bottom: 4px; }
+    .words-label { font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; }
+    .words-val { font-size: 12px; font-weight: 700; color: #14539a; margin: 2px 0 12px; }
+    .bank-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 10.5px;
+      color: #334155;
+    }
+    .bank-box strong { color: #0f172a; }
+
+    .totals-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .totals-table td {
+      padding: 3px 4px;
+      font-size: 11px;
+      border: 0;
+    }
+    .net-box {
+      background: #dbeafe;
+      border-radius: 6px;
+      padding: 9px 12px;
+      margin-top: 6px;
+    }
+    .net-box-table { width: 100%; border-collapse: collapse; }
+    .net-box-table td { border: 0; padding: 1px 0; }
+    .net-title { font-size: 13.5px; font-weight: 800; color: #0f172a; }
+    .net-amount { font-size: 14.5px; font-weight: 800; color: #0f172a; text-align: right; }
+    .net-sub { font-size: 10.5px; color: #334155; }
+
+    /* HSN table */
+    .hsn-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      margin-bottom: 14px;
+      page-break-inside: avoid;
+    }
+    .hsn-table th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-top: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+      text-align: left;
+    }
+    .hsn-table th.r, .hsn-table td.r { text-align: right; }
+    .hsn-table td {
+      padding: 5px 8px;
+      font-size: 10.5px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .hsn-table tr.hsn-total td {
+      background: #eef5fc;
+      font-weight: 700;
+      color: #0f172a;
+      border-top: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    /* Footer */
+    .doc-footer {
+      display: table;
+      width: 100%;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      page-break-inside: avoid;
+    }
+    .terms-col {
+      display: table-cell;
+      width: 65%;
+      vertical-align: top;
+      padding-right: 16px;
+    }
+    .terms-title { font-size: 11.5px; font-weight: 700; color: #14539a; margin-bottom: 3px; }
+    .terms-body { font-size: 10px; color: #475569; }
+    .sign-col {
+      display: table-cell;
+      width: 35%;
+      vertical-align: bottom;
+      text-align: right;
+      font-size: 10.5px;
+      color: #334155;
+    }
+
+    /* Thermal specifics */
+    .thermal-head { text-align: center; border-bottom: 1px dashed #333; padding-bottom: 6px; margin-bottom: 6px; }
+    .thermal-table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+    .thermal-table th, .thermal-table td { padding: 3px 2px; border-bottom: 1px dashed #ccc; font-size: 10.5px; }
+    .thermal-table th { text-align: left; font-weight: 700; }
+    .thermal-totals { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    .thermal-totals td { padding: 2px 0; font-size: 11px; }
+    .thermal-grand td { font-weight: 800; font-size: 13px; border-top: 1px solid #111; border-bottom: 1px solid #111; padding: 4px 0; }
+  </style>
+</head>
+<body class="{% if thermal %}thermal{% else %}a4{% endif %}">
+  <div class="noprint">
+    <div><strong>{{ doc_title }} {{ invoice.number|default:"(Draft)" }}</strong> — Print / PDF Preview</div>
+    <div class="noprint-actions">
+      <a class="btn-link" href="{% url 'billing:detail' invoice.pk %}">Back to invoice</a>
+      <a class="btn-link" href="?thermal={% if thermal %}0{% else %}1{% endif %}">{% if thermal %}Switch to A4 Layout{% else %}Thermal (80mm){% endif %}</a>
+      <button class="btn-print" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <div class="sheet">
+  {% if thermal %}
+    <div class="thermal-head">
+      <h1 class="biz-name">{{ business.name }}</h1>
+      {% if business.address %}<div class="muted">{{ business.address }}</div>{% endif %}
+      {% if business.phone %}<div class="muted">Ph: {{ business.phone }}</div>{% endif %}
+      {% if business.gstin %}<div class="muted">GSTIN: {{ business.gstin }}</div>{% endif %}
+      <div style="margin-top:4px;font-weight:700;">{{ doc_title|upper }} · {{ invoice.number|default:"DRAFT" }}</div>
+      <div class="muted">{{ invoice.date|date:"d M Y" }}</div>
+    </div>
+    <div style="margin-bottom:6px;">
+      <strong>Bill to:</strong> {{ invoice.party.name }}
+      {% if invoice.party.phone %}<br><span class="muted">Ph: {{ invoice.party.phone }}</span>{% endif %}
+      {% if invoice.party.gstin %}<br><span class="muted">GSTIN: {{ invoice.party.gstin }}</span>{% endif %}
+    </div>
+    <table class="thermal-table">
+      <thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amt</th></tr></thead>
+      <tbody>
+        {% for it in items %}
+        <tr>
+          <td>{{ it.description }}</td>
+          <td class="r num">{{ it.quantity|qty_fmt }}</td>
+          <td class="r num">{{ it.rate|inr }}</td>
+          <td class="r num">{{ it.line_total|inr }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <table class="thermal-totals">
+      <tr><td>Taxable</td><td class="r num">{{ invoice.subtotal|inr }}</td></tr>
+      {% if invoice.cgst %}<tr><td>CGST</td><td class="r num">{{ invoice.cgst|inr }}</td></tr><tr><td>SGST</td><td class="r num">{{ invoice.sgst|inr }}</td></tr>{% endif %}
+      {% if invoice.igst %}<tr><td>IGST</td><td class="r num">{{ invoice.igst|inr }}</td></tr>{% endif %}
+      {% if invoice.cess %}<tr><td>Cess</td><td class="r num">{{ invoice.cess|inr }}</td></tr>{% endif %}
+      {% if invoice.additional_charges %}<tr><td>Charges</td><td class="r num">{{ invoice.additional_charges|inr }}</td></tr>{% endif %}
+      {% if invoice.round_off %}<tr><td>Round off</td><td class="r num">{{ invoice.round_off|inr }}</td></tr>{% endif %}
+      <tr class="thermal-grand"><td>Total</td><td class="r num">{{ business.currency_symbol }}{{ invoice.grand_total|inr }}</td></tr>
+      {% if invoice.amount_paid %}
+      <tr><td>Paid</td><td class="r num">{{ invoice.amount_paid|inr }}</td></tr>
+      <tr><td><strong>Balance</strong></td><td class="r num"><strong>{{ business.currency_symbol }}{{ invoice.balance_due|inr }}</strong></td></tr>
+      {% endif %}
+    </table>
+    <p style="margin:6px 0 4px;font-size:10px;"><strong>Amount in words:</strong> {{ words }}</p>
+    {% if business.upi_id %}<p class="muted" style="margin:2px 0;">UPI: {{ business.upi_id }}</p>{% endif %}
+    {% if invoice.terms %}<p class="muted" style="margin:4px 0;">{{ invoice.terms }}</p>{% endif %}
+    <p class="c muted" style="margin-top:10px;">Thank you for your business!</p>
+  {% else %}
+    <!-- Header -->
+    <div class="doc-header">
+      <div class="doc-header-left">
+        <div class="biz-brand">
+          {% if business.logo %}<img src="{{ business.logo.url }}" alt="" class="biz-logo">{% endif %}
+          <h1 class="biz-name">{{ business.name }}</h1>
+        </div>
+        {% if business_meta %}<div class="biz-meta">{{ business_meta }}</div>{% endif %}
+        <div class="biz-meta">
+          {% if business.address %}{{ business.address }}{% endif %}{% if business.city %}{% if business.address %}, {% endif %}{{ business.city }}{% endif %}{% if business.state %}{% if business.address or business.city %}, {% endif %}{{ business.get_state_display }}{% endif %}{% if business.pincode %} - {{ business.pincode }}{% endif %}
+        </div>
+      </div>
+      <div class="doc-header-right">
+        <div class="doc-type-label">{% if invoice.doc_type == 'invoice' %}GST TAX INVOICE{% else %}{{ doc_title|upper }}{% endif %}</div>
+        {% if invoice.status == 'draft' %}<span class="status-pill">Draft</span>{% elif invoice.status == 'void' %}<span class="status-pill void">Void</span>{% endif %}
+      </div>
+    </div>
+
+    <!-- Bill To + Invoice Metadata Card -->
+    <div class="info-card">
+      <div class="bill-to">
+        <div class="bill-to-label">Bill To</div>
+        <div class="party-name">{{ invoice.party.name }}</div>
+        {% if invoice.party.billing_address or invoice.party.city %}
+        <div class="party-line">
+          {{ invoice.party.billing_address|linebreaksbr }}{% if invoice.party.city %}{% if invoice.party.billing_address %}, {% endif %}{{ invoice.party.city }}{% endif %}{% if invoice.party.state %}{% if invoice.party.billing_address or invoice.party.city %}, {% endif %}{{ invoice.party.get_state_display }}{% endif %}{% if invoice.party.pincode %} - {{ invoice.party.pincode }}{% endif %}
+        </div>
+        {% endif %}
+        {% if party_contact %}<div class="party-line">{{ party_contact }}</div>{% endif %}
+        {% if invoice.party.gstin %}<div class="party-line">GSTIN: {{ invoice.party.gstin }}</div>{% endif %}
+        {% if invoice.party.pan %}<div class="party-line">PAN: {{ invoice.party.pan }}</div>{% endif %}
+        {% if payment_modes %}<div class="party-line">Payment Mode: {{ payment_modes }}</div>{% endif %}
+      </div>
+      <div class="meta-panel">
+        <table class="meta-grid">
+          <tr>
+            <td><div class="meta-k">Invoice Number</div><div class="meta-v"><strong>{{ invoice.number|default:"DRAFT" }}</strong></div></td>
+            <td><div class="meta-k">Invoice Date</div><div class="meta-v">{{ invoice.date|date:"d-m-Y" }}</div></td>
+          </tr>
+          <tr>
+            <td><div class="meta-k">Place of Supply</div><div class="meta-v">{{ invoice.get_place_of_supply_display|default:"-" }}</div></td>
+            <td><div class="meta-k">Reverse Charge</div><div class="meta-v">No</div></td>
+          </tr>
+          {% if invoice.due_date or invoice.original_invoice %}
+          <tr>
+            <td>{% if invoice.due_date %}<div class="meta-k">Due Date</div><div class="meta-v">{{ invoice.due_date|date:"d-m-Y" }}</div>{% endif %}</td>
+            <td>{% if invoice.original_invoice %}<div class="meta-k">Original Invoice</div><div class="meta-v">{{ invoice.original_invoice.number }}</div>{% elif invoice.payment_status %}<div class="meta-k">Payment Status</div><div class="meta-v">{{ invoice.payment_status|title }}</div>{% endif %}</td>
+          </tr>
+          {% endif %}
+        </table>
+      </div>
+    </div>
+
+    <!-- Line Items Table -->
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th class="c" style="width:6%;">S. No.</th>
+          <th style="width:31%;">Item Description</th>
+          <th style="width:9%;">HSN/SAC</th>
+          <th class="r" style="width:10%;">Qty</th>
+          <th class="r" style="width:11%;">Rate ({{ business.currency_symbol }})</th>
+          <th class="r" style="width:7%;">Disc</th>
+          <th class="r" style="width:11%;">Taxable ({{ business.currency_symbol }})</th>
+          <th class="r" style="width:6%;">Tax %</th>
+          <th class="r" style="width:9%;">Total ({{ business.currency_symbol }})</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for it in items %}
+        <tr>
+          <td class="c">{{ forloop.counter }}</td>
+          <td>
+            <div class="item-title">{{ it.description }}</div>
+            {% if it.item and it.item.sku %}<div class="item-sub">SKU: {{ it.item.sku }}</div>{% endif %}
+          </td>
+          <td>{{ it.hsn_sac|default:"-" }}</td>
+          <td class="r num">{{ it.quantity|qty_fmt }} {{ it.unit }}</td>
+          <td class="r num">{{ it.rate|inr }}</td>
+          <td class="r num">{% if it.discount_percent %}{{ it.discount_percent|qty_fmt }}%{% elif it.discount_amount %}{{ it.discount_amount|inr }}{% else %}-{% endif %}</td>
+          <td class="r num">{{ it.taxable_value|inr }}</td>
+          <td class="r num">{{ it.tax_rate|qty_fmt }}%</td>
+          <td class="r num"><strong>{{ it.line_total|inr }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Totals & Bank Details -->
+    <div class="summary-wrap">
+      <div class="summary-left">
+        <div class="item-count">Total <strong>{{ items|length }}</strong> item{{ items|length|pluralize }} &nbsp;|&nbsp; Total Qty: <strong>{{ total_qty|qty_fmt }}</strong></div>
+        <div class="words-label">Amount in words</div>
+        <div class="words-val">{{ words }}</div>
+
+        {% if business.bank_details or business.upi_id %}
+        <div class="bank-box">
+          <strong>Bank &amp; Payment Details:</strong><br>
+          {% if business.bank_details %}{{ business.bank_details|linebreaksbr }}{% endif %}
+          {% if business.upi_id %}{% if business.bank_details %}<br>{% endif %}<strong>UPI ID:</strong> {{ business.upi_id }}{% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="summary-right">
+        <table class="totals-table">
+          <tr><td>Taxable Amount</td><td class="r num">{{ invoice.subtotal|inr }}</td></tr>
+          {% if invoice.cgst %}
+          <tr><td>CGST</td><td class="r num">{{ invoice.cgst|inr }}</td></tr>
+          <tr><td>SGST</td><td class="r num">{{ invoice.sgst|inr }}</td></tr>
+          {% endif %}
+          {% if invoice.igst %}<tr><td>IGST</td><td class="r num">{{ invoice.igst|inr }}</td></tr>{% endif %}
+          {% if invoice.cess %}<tr><td>Cess</td><td class="r num">{{ invoice.cess|inr }}</td></tr>{% endif %}
+          {% if invoice.additional_charges %}<tr><td>Additional Charges</td><td class="r num">{{ invoice.additional_charges|inr }}</td></tr>{% endif %}
+          {% if invoice.round_off %}<tr><td>Round Off</td><td class="r num">{{ invoice.round_off|inr }}</td></tr>{% endif %}
+          <tr><td><strong>Invoice Total</strong></td><td class="r num"><strong>{{ business.currency_symbol }}{{ invoice.grand_total|inr }}</strong></td></tr>
+          {% if invoice.amount_paid %}<tr><td>Less: Paid / Adjusted</td><td class="r num">({{ invoice.amount_paid|inr }})</td></tr>{% endif %}
+        </table>
+        <div class="net-box">
+          <table class="net-box-table">
+            <tr>
+              <td class="net-title">Net Payable</td>
+              <td class="net-amount num">{{ business.currency_symbol }}{% if invoice.amount_paid %}{{ invoice.balance_due|inr }}{% else %}{{ invoice.grand_total|inr }}{% endif %}</td>
+            </tr>
+            {% if invoice.status == 'posted' %}
+            <tr>
+              <td class="net-sub">Invoice Balance</td>
+              <td class="net-sub r num">{{ business.currency_symbol }}{{ invoice.balance_due|inr }}</td>
+            </tr>
+            {% endif %}
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- HSN / SAC Breakdown -->
+    {% if hsn_summary %}
+    <table class="hsn-table">
+      <thead>
+        <tr>
+          <th>HSN / SAC</th>
+          <th class="r">Tax %</th>
+          <th class="r">Taxable Amount</th>
+          {% if has_igst %}
+          <th class="r">IGST</th>
+          {% else %}
+          <th class="r">CGST</th>
+          <th class="r">SGST</th>
+          {% endif %}
+          {% if has_cess %}<th class="r">Cess</th>{% endif %}
+          <th class="r">Total Tax</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in hsn_summary %}
+        <tr>
+          <td>{{ row.hsn }}</td>
+          <td class="r num">{{ row.tax_rate|qty_fmt }}%</td>
+          <td class="r num">{{ row.taxable|inr }}</td>
+          {% if has_igst %}
+          <td class="r num">{{ row.igst|inr }}</td>
+          {% else %}
+          <td class="r num">{{ row.cgst|inr }}</td>
+          <td class="r num">{{ row.sgst|inr }}</td>
+          {% endif %}
+          {% if has_cess %}<td class="r num">{{ row.cess|inr }}</td>{% endif %}
+          <td class="r num">{{ row.total_tax|inr }}</td>
+        </tr>
+        {% endfor %}
+        <tr class="hsn-total">
+          <td>Total</td>
+          <td></td>
+          <td class="r num">{{ hsn_totals.taxable|inr }}</td>
+          {% if has_igst %}
+          <td class="r num">{{ hsn_totals.igst|inr }}</td>
+          {% else %}
+          <td class="r num">{{ hsn_totals.cgst|inr }}</td>
+          <td class="r num">{{ hsn_totals.sgst|inr }}</td>
+          {% endif %}
+          {% if has_cess %}<td class="r num">{{ hsn_totals.cess|inr }}</td>{% endif %}
+          <td class="r num">{{ hsn_totals.total_tax|inr }}</td>
+        </tr>
+      </tbody>
+    </table>
+    {% endif %}
+
+    <!-- Terms & Signature -->
+    <div class="doc-footer">
+      <div class="terms-col">
+        <div class="terms-title">Terms and Conditions</div>
+        <div class="terms-body">
+          E &amp; O.E<br>
+          {% if invoice.terms %}{{ invoice.terms|linebreaksbr }}{% endif %}
+          {% if invoice.notes %}<div style="margin-top:6px;"><strong>Notes:</strong> {{ invoice.notes|linebreaksbr }}</div>{% endif %}
+        </div>
+      </div>
+      <div class="sign-col">
+        <div>For <strong>{{ business.name }}</strong></div>
+        {% if business.signature %}<div style="margin:6px 0;"><img src="{{ business.signature.url }}" alt="" style="max-height:42px;"></div>{% else %}<div style="height:32px;"></div>{% endif %}
+        <div class="muted">Authorised Signatory</div>
+      </div>
+    </div>
+  {% endif %}
+  </div>
+</body>
+</html>

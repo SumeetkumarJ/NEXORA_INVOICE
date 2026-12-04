@@ -1,0 +1,91 @@
+{% load static nexora_tags %}<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-100">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}NEXORA{% endblock %} · NEXORA</title>
+  {% if NEXORA_USE_CDN %}
+    <script src="https://cdn.tailwindcss.com"></script>
+  {% else %}
+    <link rel="stylesheet" href="{% static 'css/tailwind.css' %}">
+  {% endif %}
+  <script src="{% static 'js/nexora-pricing.js' %}" defer></script>
+  <script src="{% static 'js/nexora.js' %}" defer></script>
+  {% if NEXORA_USE_CDN %}
+    <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js" defer></script>
+  {% else %}
+    <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+    <script src="{% static 'vendor/alpine.min.js' %}" defer></script>
+    <script src="{% static 'vendor/chart.umd.min.js' %}" defer></script>
+  {% endif %}
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+  <script src="{% static 'js/theme.js' %}"></script>
+  <style>
+    aside nav a {display:block;border-radius:.5rem;padding:.5rem .75rem}
+    aside nav a:hover {background:#eef2ff;color:#3730a3}
+    aside nav a[aria-current=page] {background:#e0e7ff;color:#3730a3;font-weight:650}
+    [x-cloak]{display:none!important}.htmx-request{opacity:.6}</style>
+  {% block head %}{% endblock %}
+</head>
+<body class="h-full text-slate-800 {% if not active_business %}nx-public{% endif %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+{% if active_business %}
+<div class="flex min-h-full" x-data="{ nav: false }">
+  <button type="button" aria-label="Close navigation" x-show="nav" x-cloak @click="nav=false" class="fixed inset-0 z-20 bg-black/40 md:hidden"></button>
+  <aside class="fixed inset-y-0 left-0 z-30 w-60 transform border-r border-slate-200 bg-white text-slate-700 transition md:translate-x-0" :class="{ 'translate-x-0': nav, '-translate-x-full': !nav }">
+    <a href="{% url 'core:dashboard' %}" class="flex h-14 items-center gap-3 border-b px-4 text-xl font-bold tracking-tight text-indigo-700">NEXORA</a>
+    <nav class="h-[calc(100%-3.5rem)] space-y-1 overflow-y-auto px-2 pb-6 text-sm">
+      {% include "partials/_nav.html" %}
+    </nav>
+  </aside>
+  <div class="min-w-0 flex-1 md:ml-60">
+    <header class="sticky top-0 z-20 flex h-14 items-center justify-between border-b bg-white px-4 shadow-sm">
+      <div class="flex items-center gap-3">
+        <button class="md:hidden" @click="nav = !nav" aria-label="Toggle menu">☰</button>
+        {% if 'sales.manage'|can:request %}<a class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white" href="{% url 'billing:create' %}">New invoice</a>{% endif %}
+        <details class="relative">
+          <summary class="cursor-pointer list-none rounded px-2 py-1 font-semibold hover:bg-slate-100">{{ active_business.name }} ▾</summary>
+          <div class="absolute left-0 z-40 mt-1 w-64 rounded-md border bg-white p-1 shadow-lg">
+            {% for m in user_memberships %}
+              <form method="post" action="{% url 'tenants:switch' m.business_id %}">{% csrf_token %}
+                <button class="block w-full rounded px-3 py-2 text-left text-sm hover:bg-slate-100 {% if m.business_id == active_business.pk %}font-semibold text-indigo-600{% endif %}">{{ m.business.name }}</button>
+              </form>
+            {% endfor %}
+            <a class="block rounded px-3 py-2 text-sm text-indigo-600 hover:bg-slate-100" href="{% url 'tenants:new' %}">+ New business</a>
+          </div>
+        </details>
+      </div>
+      <div class="flex items-center gap-3 text-sm" x-data="palette({{ palette_links|to_json }})" @keydown.window.ctrl.k.prevent="toggle()" @keydown.window.meta.k.prevent="toggle()">
+        <button id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode" class="rounded border px-2 py-1">◐</button>
+        <button class="hidden rounded border px-2 py-1 text-slate-500 hover:bg-slate-50 sm:block" @click="toggle()">Search… <kbd class="ml-1 rounded bg-slate-100 px-1">Ctrl K</kbd></button>
+        <span class="hidden text-slate-500 sm:inline">{{ user.display_name }} · {{ active_membership.get_role_display }}</span>
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="rounded px-2 py-1 text-slate-600 hover:bg-slate-100">Logout</button></form>
+        <div x-show="open" x-cloak class="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-24" @keydown.escape.window="open = false">
+          <div class="w-full max-w-lg rounded-lg bg-white p-3 shadow-xl" @click.outside="open = false">
+            <input x-ref="input" x-model="q" @input="sel = 0" @keydown.arrow-down.prevent="sel = Math.min(sel + 1, results.length - 1)" @keydown.arrow-up.prevent="sel = Math.max(sel - 1, 0)" @keydown.enter.prevent="go()" class="w-full rounded border px-3 py-2" placeholder="Jump to…">
+            <ul class="mt-2 max-h-72 overflow-y-auto">
+              <template x-for="(l, i) in results" :key="l.url">
+                <li><a :href="l.url" class="block rounded px-3 py-2" :class="i === sel ? 'bg-indigo-50 text-indigo-700' : ''" x-text="l.label"></a></li>
+              </template>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="p-4 md:p-6">
+      {% include "partials/_messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% else %}
+<main class="mx-auto max-w-md p-6">
+  {% include "partials/_messages.html" %}
+  {% block public %}{% endblock %}
+</main>
+{% endif %}
+<div id="toast-area" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

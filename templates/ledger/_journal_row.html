@@ -1,0 +1,9 @@
+<tr class="border-b" x-data>
+  <td class="p-1"><select name="lines-{{ row.index }}-account" class="w-64 rounded border border-slate-300 px-2 py-1.5 text-sm"><option value="">Select account…</option>{% for a in accounts %}<option value="{{ a.pk }}" {% if row.account == a.pk|stringformat:"s" %}selected{% endif %}>{{ a.code }} · {{ a.name }}</option>{% endfor %}</select>
+    {% if row.errors %}<p class="text-xs text-red-600">{{ row.errors }}</p>{% endif %}</td>
+  <td class="p-1"><select name="lines-{{ row.index }}-party" class="w-44 rounded border border-slate-300 px-2 py-1.5 text-sm"><option value="">-</option>{% for p in parties %}<option value="{{ p.pk }}" {% if row.party == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select></td>
+  <td class="p-1"><input name="lines-{{ row.index }}-debit" data-debit value="{{ row.debit }}" inputmode="decimal" @input="$dispatch('jchange')" class="w-28 rounded border border-slate-300 px-2 py-1.5 text-right text-sm"></td>
+  <td class="p-1"><input name="lines-{{ row.index }}-credit" data-credit value="{{ row.credit }}" inputmode="decimal" @input="$dispatch('jchange')" class="w-28 rounded border border-slate-300 px-2 py-1.5 text-right text-sm"></td>
+  <td class="p-1"><input name="lines-{{ row.index }}-narration" value="{{ row.narration }}" class="w-48 rounded border border-slate-300 px-2 py-1.5 text-sm"></td>
+  <td class="p-1"><button type="button" class="px-2 text-red-600" @click="$el.closest('tr').remove(); $dispatch('jchange')" aria-label="Remove line">✕</button></td>
+</tr>

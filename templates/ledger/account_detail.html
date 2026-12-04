@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load nexora_tags %}
+{% block title %}{{ account.name }}{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-2"><h1 class="text-2xl font-bold">{{ account.code }} · {{ account.name }}</h1>
+  <form class="flex gap-2 text-sm" method="get"><input type="date" name="start" value="{{ start|date:'Y-m-d' }}" class="rounded border px-2 py-1"><input type="date" name="end" value="{{ end|date:'Y-m-d' }}" class="rounded border px-2 py-1"><button class="rounded bg-slate-800 px-3 py-1 text-white">Apply</button></form></div>
+<div class="overflow-x-auto rounded-lg bg-white shadow"><table class="w-full text-sm"><thead class="bg-slate-50 text-left text-slate-600"><tr><th class="px-4 py-2">Date</th><th>Voucher</th><th>Party</th><th>Narration</th><th class="text-right">Debit</th><th class="text-right">Credit</th><th class="px-4 text-right">Balance</th></tr></thead>
+<tbody><tr class="border-t bg-slate-50"><td class="px-4 py-2" colspan="6">Opening balance</td><td class="px-4 text-right">{{ data.opening|dr_cr }}</td></tr>
+{% for r in data.rows %}<tr class="border-t"><td class="px-4 py-2">{{ r.line.date|date:"d M Y" }}</td><td><a class="text-indigo-600" href="{% url 'ledger:journal_detail' r.line.entry_id %}">{{ r.line.entry.reference|default:r.line.entry_id }}</a></td><td>{{ r.line.party.name|default:"" }}</td><td>{{ r.line.entry.narration }}</td><td class="text-right">{% if r.line.debit %}{{ r.line.debit|inr }}{% endif %}</td><td class="text-right">{% if r.line.credit %}{{ r.line.credit|inr }}{% endif %}</td><td class="px-4 text-right">{{ r.running|dr_cr }}</td></tr>{% endfor %}
+<tr class="border-t bg-slate-50 font-semibold"><td class="px-4 py-2" colspan="6">Closing balance</td><td class="px-4 text-right">{{ data.closing|dr_cr }}</td></tr></tbody></table></div>
+{% endblock %}

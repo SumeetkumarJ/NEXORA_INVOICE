@@ -1,0 +1,16 @@
+.invoice-tools label {display:grid;gap:.3rem;font-size:.8rem;font-weight:600}
+.invoice-tools :is(input,select), .invoice-tools button {font-size:.875rem;font-weight:400;min-height:2.25rem}
+.invoice-tools {align-items:end}
+.invoice-list-action {display:inline-block;border:1px solid #c7d2fe;border-radius:.4rem;padding:.3rem .6rem;color:#4338ca;font-weight:600;white-space:nowrap}
+.invoice-preview {position:fixed;inset:0;margin:auto;width:min(38rem,94vw);max-height:86vh;overflow:auto;border:1px solid #cbd5e1;border-radius:1rem;padding:1.4rem;background:white;color:#172033;box-shadow:0 24px 85px #10182833}
+.invoice-preview::backdrop {background:#0f172a80}
+.invoice-preview header,.invoice-preview footer,.preview-line,.preview-total {display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.invoice-preview h2 {font-size:1.4rem;font-weight:700}
+.preview-meta {color:#475569;margin:.4rem 0 1rem}
+.preview-line {padding:.65rem 0;border-bottom:1px solid #cbd5e1}
+.preview-line small {display:block;color:#64748b}
+.preview-total {padding-top:.65rem}
+.invoice-preview footer {justify-content:flex-end;flex-wrap:wrap;margin-top:1.25rem}
+.invoice-preview [hidden]{display:none}
+[data-theme=dark] .invoice-preview {background:#1e293b;color:#f1f5f9}
+[data-theme=dark] :is(.preview-meta,.preview-line small,.invoice-list-action){color:#c7d2fe}

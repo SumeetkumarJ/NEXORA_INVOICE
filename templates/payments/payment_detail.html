@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load nexora_tags %}
+{% block title %}{{ payment.number }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-3xl">
+  <div class="mb-4 flex items-center justify-between"><h1 class="text-2xl font-bold">{{ payment.number }}</h1>
+    {% if payment.status == 'posted' and 'payments.manage'|can:request %}<form method="post" action="{% url 'payments:void' payment.pk %}" onsubmit="return confirm('Void this payment? Allocations will be released.')">{% csrf_token %}<button class="rounded px-3 py-2 text-sm text-red-700 ring-1 ring-red-200">Void payment</button></form>{% else %}<span class="text-red-600">Void</span>{% endif %}</div>
+  <div class="rounded-lg bg-white p-4 text-sm shadow">
+    <div class="flex justify-between"><span>{{ payment.get_direction_display }} · {{ payment.party.name }}</span><strong>{{ active_business.currency_symbol }}{{ payment.amount|inr }}</strong></div>
+    <div class="mt-1 text-slate-500">{{ payment.date|date:"d M Y" }} · {{ payment.get_mode_display }} · {{ payment.account.name }}{% if payment.reference %} · Ref {{ payment.reference }}{% endif %}</div>
+    <div class="mt-1 text-slate-500">Party balance now: {{ party_balance|dr_cr }}</div>
+    {% if payment.journal_entry_id %}<a class="text-indigo-600" href="{% url 'ledger:journal_detail' payment.journal_entry_id %}">Journal entry #{{ payment.journal_entry_id }}</a>{% endif %}
+  </div>
+  <div class="mt-4 rounded-lg bg-white p-4 shadow"><h2 class="mb-2 font-semibold">Applied to</h2>
+    <ul class="text-sm">{% for a in allocations %}<li class="flex justify-between border-b py-1 last:border-0">{% if a.invoice %}<a class="text-indigo-600" href="{% url 'billing:detail' a.invoice_id %}">{{ a.invoice.number }}</a>{% else %}<a class="text-indigo-600" href="{% url 'purchases:detail' a.bill_id %}">{{ a.bill.number }}</a>{% endif %}<span>{{ a.amount|inr }}</span></li>{% empty %}<li class="text-slate-500">Not applied to any document (advance).</li>{% endfor %}</ul></div>
+</div>
+{% endblock %}

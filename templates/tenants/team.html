@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Team{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-4xl"><h1 class="mb-4 text-2xl font-bold">Team</h1>
+  <div class="overflow-x-auto rounded-lg bg-white shadow"><table class="w-full text-sm"><thead class="bg-slate-50 text-left text-slate-600"><tr><th class="px-4 py-2">User</th><th>Role</th><th>Status</th><th class="px-4 text-right">Update</th></tr></thead><tbody>
+  {% for m in members %}<tr class="border-t"><td class="px-4 py-2">{{ m.user.display_name }}<br><span class="text-xs text-slate-500">{{ m.user.email }}</span></td><td>{{ m.get_role_display }}</td><td>{% if m.is_active %}Active{% else %}<span class="text-red-600">Disabled</span>{% endif %}</td>
+  <td class="px-4 text-right"><form method="post" action="{% url 'tenants:member_update' m.pk %}" class="inline-flex gap-1">{% csrf_token %}<select name="role" class="rounded border px-2 py-1 text-xs">{% for value, label in roles %}<option value="{{ value }}" {% if m.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><select name="active" class="rounded border px-2 py-1 text-xs"><option value="1" {% if m.is_active %}selected{% endif %}>Active</option><option value="0" {% if not m.is_active %}selected{% endif %}>Disabled</option></select><button class="rounded bg-slate-800 px-2 py-1 text-xs text-white">Save</button></form></td></tr>{% endfor %}</tbody></table></div>
+  <form method="post" class="mt-6 rounded-lg bg-white p-6 shadow">{% csrf_token %}<h2 class="mb-3 font-semibold">Add a member</h2>{% include "partials/_form_fields.html" %}<p class="mt-2 text-xs text-slate-500">The person must already have a NEXORA account.</p><div class="mt-4"><button class="rounded bg-indigo-600 px-5 py-2 font-semibold text-white">Add</button></div></form></div>
+{% endblock %}

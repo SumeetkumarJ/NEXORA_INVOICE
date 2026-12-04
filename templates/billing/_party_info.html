@@ -1,0 +1,9 @@
+{% load nexora_tags %}
+{% if party %}
+<div class="mt-1 text-xs {% if over_limit %}text-red-600{% else %}text-slate-500{% endif %}">
+  Balance: <strong>{{ balance|dr_cr }}</strong>
+  {% if party.credit_limit %} · Credit limit {{ party.credit_limit|inr }}{% endif %}
+  {% if over_limit %} · <strong>Over credit limit</strong>{% endif %}
+  {% if party.gstin %} · GSTIN {{ party.gstin }}{% else %} · Unregistered{% endif %}
+</div>
+{% endif %}

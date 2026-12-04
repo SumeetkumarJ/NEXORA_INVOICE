@@ -1,0 +1,3 @@
+<div class="mt-12 rounded-lg bg-white p-8 shadow"><h1 class="mb-4 text-xl font-bold">Choose a business</h1>
+  <ul class="space-y-2">{% for m in memberships %}<li><form method="post" action="{% url 'tenants:switch' m.business_id %}">{% csrf_token %}<button class="w-full rounded border px-4 py-3 text-left hover:bg-slate-50">{{ m.business.name }} <span class="text-xs text-slate-500">({{ m.get_role_display }})</span></button></form></li>{% empty %}<li class="text-slate-500">You do not belong to any business yet.</li>{% endfor %}</ul>
+  <a class="mt-4 inline-block text-indigo-600" href="{% url 'tenants:new' %}">+ Create a business</a></div>

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load nexora_tags %}
+{% block title %}Journal entry{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-4xl">
+  <div class="mb-4 flex items-center justify-between"><h1 class="text-2xl font-bold">JE#{{ entry.pk }} · {{ entry.reference }}</h1>
+    {% if 'ledger.manage'|can:request and not reversal and not entry.is_reversal and entry.source_type == 'manual' %}<form method="post" action="{% url 'ledger:journal_reverse' entry.pk %}" onsubmit="return confirm('Post a reversing entry?')">{% csrf_token %}<button class="rounded px-3 py-2 text-sm ring-1 ring-slate-300">Reverse</button></form>{% endif %}</div>
+  <p class="mb-3 text-sm text-slate-600">{{ entry.date|date:"d M Y" }} · {{ entry.narration }}{% if reversal %} · <a class="text-amber-700" href="{% url 'ledger:journal_detail' reversal.pk %}">Reversed by JE#{{ reversal.pk }}</a>{% endif %}{% if entry.reverses_id %} · <a class="text-amber-700" href="{% url 'ledger:journal_detail' entry.reverses_id %}">Reverses JE#{{ entry.reverses_id }}</a>{% endif %}</p>
+  <div class="overflow-x-auto rounded-lg bg-white shadow"><table class="w-full text-sm"><thead class="bg-slate-50 text-left text-slate-600"><tr><th class="px-4 py-2">Account</th><th>Party</th><th class="text-right">Debit</th><th class="px-4 text-right">Credit</th></tr></thead>
+  <tbody>{% for ln in lines %}<tr class="border-t"><td class="px-4 py-2">{{ ln.account }}</td><td>{{ ln.party.name|default:"" }}</td><td class="text-right">{% if ln.debit %}{{ ln.debit|inr }}{% endif %}</td><td class="px-4 text-right">{% if ln.credit %}{{ ln.credit|inr }}{% endif %}</td></tr>{% endfor %}
+  <tr class="border-t bg-slate-50 font-semibold"><td class="px-4 py-2" colspan="2">Total</td><td class="text-right">{{ total|inr }}</td><td class="px-4 text-right">{{ total|inr }}</td></tr></tbody></table></div>
+</div>
+{% endblock %}

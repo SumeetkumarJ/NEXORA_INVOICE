@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load nexora_tags %}
+{% block title %}{{ config.plural_title }}{% endblock %}
+{% block content %}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+  <h1 class="text-2xl font-bold">{{ config.plural_title }}</h1>
+  {% if config.manage_perm|can:request %}<a class="rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700" href="{% url config.url_ns|add:':create' %}">+ New {{ config.title|lower }}</a>{% endif %}
+</div>
+<form class="mb-3 flex flex-wrap gap-2" hx-get="{% url config.url_ns|add:':list' %}" hx-target="#crud-table" hx-trigger="input changed delay:300ms, change" hx-push-url="true" onsubmit="return false">
+  <input name="q" value="{{ query }}" placeholder="Search…" class="w-64 rounded border px-3 py-2 text-sm" autocomplete="off">
+  {% for param, lookup in config.filters.items %}
+    <select name="{{ param }}" class="rounded border px-2 py-2 text-sm">
+      <option value="">All {{ param }}</option>
+      {% if param == 'active' %}<option value="true" {% if active_filters.active == 'true' %}selected{% endif %}>Active</option><option value="false" {% if active_filters.active == 'false' %}selected{% endif %}>Inactive</option>{% endif %}
+      {% if param == 'type' %}<option value="customer">Customer</option><option value="supplier">Supplier</option><option value="both">Both</option><option value="product">Product</option><option value="service">Service</option>{% endif %}
+    </select>
+  {% endfor %}
+</form>
+<div id="crud-table">{% include "crud/_table.html" %}</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load nexora_tags %}
+{% block title %}Pay supplier{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-xl">
+  <h1 class="mb-1 text-2xl font-bold">Pay supplier</h1>
+  <p class="mb-4 text-sm text-slate-600">{{ bill.number }} · {{ bill.party.name }} · balance payable <strong>{{ bill.balance_due|inr }}</strong></p>
+  <form method="post" class="rounded-lg bg-white p-6 shadow">{% csrf_token %}
+    {% include "partials/_form_fields.html" %}
+    <div class="mt-6 flex gap-2"><button class="rounded bg-emerald-600 px-5 py-2 font-semibold text-white">Save payment</button><a class="rounded px-5 py-2 ring-1 ring-slate-300" href="{% url 'purchases:detail' bill.pk %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

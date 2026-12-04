@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% load nexora_tags %}
+{% block title %}Low stock{% endblock %}
+{% block content %}
+<h1 class="mb-4 text-2xl font-bold">Low stock</h1>
+<div class="overflow-x-auto rounded-lg bg-white shadow"><table class="w-full text-sm"><thead class="bg-slate-50 text-left text-slate-600"><tr><th class="px-4 py-2">Item</th><th>SKU</th><th class="text-right">On hand</th><th class="text-right">Reorder level</th><th class="px-4 text-right">Action</th></tr></thead>
+<tbody>{% for it in items %}<tr class="border-t"><td class="px-4 py-2">{{ it.name }}</td><td>{{ it.sku }}</td><td class="text-right font-semibold text-amber-600">{{ it.current_stock|qty_fmt }} {{ it.unit }}</td><td class="text-right">{{ it.reorder_level|qty_fmt }}</td><td class="px-4 text-right"><a class="text-indigo-600" href="{% url 'purchases:create' %}">Order</a></td></tr>{% empty %}<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Stock levels look healthy.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}
