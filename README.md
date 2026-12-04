@@ -1,4 +1,4 @@
-# NEXORA Unified
+# NEXORA
 
 A Django billing and accounting app with one login, business switcher and database. Start here to try it with fictional customers, stock and invoices.
 
